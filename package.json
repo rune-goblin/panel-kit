@@ -1,0 +1,10 @@
+{
+  "name": "panel-kit",
+  "version": "1.10.1",
+  "description": "Panel kit: the compact config-panel look shared by Penumbra, Slow Doors, Wall Murals and Heightmaps, vendored into each module's kit/ folder",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "files": ["kit.js", "preview.js", "fx.js", "README.md", "INSTALL.md", "sync.mjs"],
+  "bin": { "panel-kit-sync": "sync.mjs" }
+}
