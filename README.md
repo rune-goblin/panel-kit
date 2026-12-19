@@ -1,21 +1,21 @@
-# Panel kit (v1, revision 1.10.1)
+# Panel kit (v1, revision 1.10.2)
 
 The compact config-panel look and behaviour shared by Penumbra (lights, `pn`), Slow Doors (walls, `sd`), Penumbra – Wall Murals (walls, `pwm`) and Heightmaps (regions, `hm`). It came out of Penumbra's light panel, which is now built on it with no visible change.
 
-## How it ships: vendored
+## How it ships: an npm dependency
 
 **Installing or updating it in a module: follow `INSTALL.md`** (a checklist per module, safe to run at any time).
 
-- Each module keeps its own copy of this `kit/` folder, committed in the module's repo. Users install nothing extra and every module still works on its own.
-- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module pins a tag in its `package.json` (`"panel-kit": "github:rune-goblin/panel-kit#1.10.1"`); `npm run kit:sync` copies the kit into `kit/`, and `panel-kit-sync kit --check` (in the module's tests) fails when `kit/` differs from the pinned tag.
-- **Never edit a copy in one module only.** Change the source, tag it, then sync every module.
+- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module lists it in `dependencies` in its `package.json`: `"panel-kit": "github:rune-goblin/panel-kit#1.10.2"`. `npm install` fetches that tag from GitHub into `node_modules/panel-kit/`; there's no npm account or registry.
+- The module imports the kit from `node_modules/panel-kit/` by relative path (Foundry loads modules in the browser, which can't resolve a bare `"panel-kit"`). Its release zip carries `node_modules/panel-kit/`, so users install nothing extra and every module still works on its own.
+- Never edit the kit inside a module. Change it here, tag it, then raise the tag in each module's `package.json`.
 - Nothing is global. Every class, localStorage key and injected style sheet carries the module's own **prefix** (`pn` Penumbra, `sd` Slow Doors, `hm` Heightmaps). Two modules carrying different kit versions therefore never fight. That's why the CSS lives in `kit.js` (`kitCss(prefix)`) and is injected per prefix, instead of a static `.css` file.
 
 ## Setup in a module
 
 ```js
 // scripts/panel.js
-import { createKit } from "../kit/kit.js";
+import { createKit } from "../node_modules/panel-kit/kit.js";
 export const kit = createKit({
   prefix: "sd",
   storeKey: "slow-doors.panel.collapsed",          // remembered collapse state (per client)
@@ -30,7 +30,7 @@ kit.installStyles();
 
 `createKit` also takes `tooltipDelay` (ms before a (?) tooltip shows; default 150, Foundry's own is 500).
 
-Remember to add `kit/` to the module's release zip: all of it (`kit.js`, `preview.js` since 1.7.0, `fx.js` since 1.8.0; `kit.js` imports the other two).
+Remember to add `node_modules/panel-kit/` to the module's release zip: all of it (`kit.js` imports `preview.js` and `fx.js`).
 
 ## What's in it
 
@@ -187,7 +187,7 @@ Not built yet (Murals' list): zoom and pan of the window's view (Ctrl + scroll, 
 
 ### Image motion (1.8.0, `fx.js`)
 
-The motions Penumbra's gobos and Wall Murals share, as pure maths (no Foundry, DOM or PIXI): `import * as fx from "../kit/fx.js"`. Where an image is read, and its placement (Offset, Scale, Rotation, Fit), stay each module's. Agreed in `panel-kit/FX-LIBRARY.md` (Penumbra's answers). Two halves:
+The motions Penumbra's gobos and Wall Murals share, as pure maths (no Foundry, DOM or PIXI): `import * as fx from "../node_modules/panel-kit/fx.js"`. Where an image is read, and its placement (Offset, Scale, Rotation, Fit), stay each module's. Agreed in `panel-kit/FX-LIBRARY.md` (Penumbra's answers). Two halves:
 
 1. **`fxMove(look, t, size)`** (CPU, once a frame): Pulse, Spin and Drift as one affine map in image space, for the module to compose with its own placement (`map.after(ownMap)`) and send as its uniforms: nothing per pixel. `map.apply(q)`; the parts too (`scale`, `angle`, `shift`) for a module that moves its placement instead.
 2. **`FX_WARP_GLSL`** (per pixel): Swirl, then Ripple, then Tile. One uniform test skips the warp when both are 0.
@@ -247,6 +247,7 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 1.10.2 (2026-12-19): ships as an npm dependency: a module imports the kit from `node_modules/panel-kit/` and keeps no `kit/` copy. `sync.mjs` (`panel-kit-sync`, `npm run kit:sync`) is gone. No code change.
 - 1.10.1 (2026-11-30): the rows beside a preview card (`cardHtml({ sideGrid: true })`) take their labels' own width instead of the 45% label column, so there's no wide gap between a label and its control there; the controls still line up.
 - 1.10.0 (2026-11-30): forms always save: the kit's number boxes (and the hidden field behind each weighted slider, which counted in steps of 1) take any value (`step="any"`; arrows step by the row's step, typed values past min / max are put back inside), and a form the browser still won't save says why in the console and a notification. Tab goes box to box (sliders out of the tab order; arrow keys on the boxes). Weighted sliders: no dead zone at a curved low end (the first step within 2–3% of the travel), and `curve.symmetric` for a −max…max slider with 0 in the middle (Spin, Drift, Swirl, Swirl speed). Rows that only matter while another is on are dimmed while it's 0 (`data-<p>-needs`, `<p>-idle`: Swirl size and speed without Swirl…). fx.js: Ripple tint (0–2, default 1: crests lighter, troughs darker; replaces the grid-like darkening), Pulse up to 2 (as a ratio: 3× to a third), Drift both ways (−10…10; round a lantern, inwards), Swirl speed needs Swirl and turns ±90° per crossfade (was ±30°). `kit.preview.snapGrid`.
 - 1.9.0 (2026-11-30): from the user's first look at the gobo and mural windows. The preview: a divider between the window's card and panel (drag to share the width, remembered); the sheet's right-click menu in the window's panel; the image's turning point marked (an arrow at the edge when it's out of view); a note shows over the card (nothing below moves); drags stay sharp unless drawing is slow; `ctx.frame` and `ctx.display` for a steady layout and overscan; the snap chip is `<p>-pv-chip`; the card stacks by its measured width (no container query: Murals 0.22.0 saw it collapse) and redraws when its width changes. fx.js: Swirl speed turns the vortex for ever without winding up (`fxWarp2`, two readings while it's on); Swirl size up to 10; Pulse and Ripple plain numbers. `kit.rows.placement` and `kit.ui.pair` (linked Scale): the same Image placement for a mural and a gobo. Motion rows' sub-settings indented.
@@ -264,4 +265,4 @@ Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revisio
 - 1.2 (2026-10-18): one height for every box and select (22px; core's too, through --input-height) and one gap between rows (3px); 1.1's 19px number boxes were too small.
 - 1.1 (2026-10-18): number boxes 19px (core's in compact sheets too); titles a point larger and indented; labels in core's label colour, every word capitalised; (?) tooltips after 150 ms; one-row fieldsets not collapsible; `compact.pinFooter`.
 
-`KIT_VERSION` is 1. If a change ever breaks markup or class names, bump it. Each module keeps working with whichever version its own copy carries.
+`KIT_VERSION` is 1. If a change ever breaks markup or class names, bump it. Each module keeps working with whichever tag its `package.json` pins.

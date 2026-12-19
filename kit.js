@@ -2,12 +2,12 @@
  * Panel kit (v1): the compact config-panel look and its behaviour, shared by
  * Penumbra (lights), Slow Doors (walls) and Heightmaps (regions).
  *
- * VENDORED: each module keeps its own copy of this folder (synced from one
- * source; never edit a copy in one module only). Nothing here is global:
+ * An npm dependency: each module pins a tag of rune-goblin/panel-kit and
+ * imports it from node_modules/panel-kit/. Nothing here is global:
  * every class, stored key and style sheet carries the module's own prefix, so
  * two modules with different kit versions never fight.
  *
- *   import { createKit } from "../kit/kit.js";
+ *   import { createKit } from "../node_modules/panel-kit/kit.js";
  *   export const kit = createKit({ prefix: "pn", storeKey: "penumbra.panel.collapsed" });
  *   kit.installStyles();            // once, at init (injects the kit's CSS for this prefix)
  *
@@ -53,7 +53,7 @@ import { FX_DEFAULTS, FX_RANGES, FX_TEXT, TILE_MODES, tileOf } from "./fx.js";
 
 export const KIT_VERSION = 1;
 /** Revision within a version (look and behaviour tweaks, no markup changes): tells copies apart. */
-export const KIT_REVISION = "1.10.1";
+export const KIT_REVISION = "1.10.2";
 
 const escapeAttr = s => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

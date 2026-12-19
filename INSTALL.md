@@ -1,17 +1,17 @@
 # Installing this kit in a module
 
-For the chat that maintains the module. You've been handed a new `kit/` folder (see `KIT_REVISION` in `kit.js` and the revision list in `README.md`).
+For the chat that maintains the module. You've been handed a new kit tag (see `KIT_REVISION` in `kit.js` and the revision list in `README.md`).
 
 ## Always
 
-1. Set the module's `panel-kit` dependency in `package.json` to the new tag, then run `npm install` and `npm run kit:sync`: it replaces the whole `kit/` folder (`kit.js` imports `preview.js` and `fx.js`, so zip all of it). Never edit anything inside `kit/`; it's maintained in a separate UI chat and copied into every module unchanged. If a change seems to need the kit, say so instead.
+1. Set the module's `panel-kit` entry in `dependencies` in `package.json` to the new tag, then run `npm install`. The module imports the kit from `node_modules/panel-kit/`. Never edit anything there: the kit is maintained in `rune-goblin/panel-kit`. If a change seems to need the kit, say so instead.
 2. Go through your module's checklist below. Every item is a check: if it's already there, leave it; if it's missing, add it. Items marked **Remove** are the reverse: if it's still there, take it out. Don't undo or rewrite anything else in the module.
-3. Bump `module.json`'s version, add a changelog line ("Panel kit <revision>: …", summarised from the revision list in `README.md`), and make sure `kit/` is in the release zip.
+3. Bump `module.json`'s version, add a changelog line ("Panel kit <revision>: …", summarised from the revision list in `README.md`), and make sure `node_modules/panel-kit/` is in the release zip, all of it (`kit.js` imports `preview.js` and `fx.js`).
 4. Tell the user which checklist items you had to add, if any.
 
 ## Slow Doors (prefix `sd`)
 
-- [ ] `panel.js` (module root): `export const kit = createKit({ prefix: "sd", storeKey: "slow-doors.wallConfig.collapsed" })`, importing `createKit` from `./kit/kit.js`.
+- [ ] `panel.js` (module root): `export const kit = createKit({ prefix: "sd", storeKey: "slow-doors.wallConfig.collapsed" })`, importing `createKit` from `./node_modules/panel-kit/kit.js`.
 - [ ] `wall-config.js` imports `{ kit }` from `./panel.js`, and the `init` hook in `installWallConfigUI` calls `kit.installStyles();`.
 - [ ] In the `renderWallConfig` hook's `if (compact) { … }` block, right after `kit.compact.makeDialogCollapsibles(app, content);`:
   ```js
@@ -68,7 +68,7 @@ Kit 1.5 now has the pieces Slow Doors 1.47.12 built for itself. Switch over and 
 
 ## Penumbra (prefix `pn`)
 
-- [ ] `scripts/panel.js`: `export const kit = createKit({ prefix: "pn", storeKey: `${MODULE_ID}.lightConfig.collapsed`, i18n: { menuHint, menuError } })`, importing `createKit` from `../kit/kit.js`.
+- [ ] `scripts/panel.js`: `export const kit = createKit({ prefix: "pn", storeKey: `${MODULE_ID}.lightConfig.collapsed`, i18n: { menuHint, menuError } })`, importing `createKit` from `../node_modules/panel-kit/kit.js`.
 - [ ] `light-config.js`'s `init()` calls `kit.installStyles();`.
 - [ ] In `onRender`'s `if (compact) { … }` block, right after `makeDialogCollapsibles(app, content);`:
   ```js
@@ -161,7 +161,7 @@ Build the Gobo tab's card and its pop-out window on `kit.preview` (README, *Prev
 
 ### Kit 1.8.0 (Penumbra): the gobo's motions from `fx.js`
 
-The shape agreed in `panel-kit/FX-LIBRARY.md` (your answers): moves on the CPU, warps in GLSL (README, *Image motion*). `import * as fx from "../kit/fx.js"`.
+The shape agreed in `panel-kit/FX-LIBRARY.md` (your answers): moves on the CPU, warps in GLSL (README, *Image motion*). `import * as fx from "../node_modules/panel-kit/fx.js"`.
 
 - [ ] **Tile:** the gobo's Tile becomes `off` / `repeat` / `mirror` (`fx.tileOf` reads the old `tile` true / false as repeat / off); directional and Flat point lights: repeat or mirror (off reads as repeat for them).
 - [ ] **Moves:** each frame, `const map = fx.fxMove(look, t, size)` (`size`: one image in grid squares), composed with the gobo's own frame (`map.after(<the map placedFrame gives q from>)`) into what `projMap` sends (`pnGoboA` / `pnGoboB`). **Remove** the gobo's own Spin and Drift maths (`movedFrame`'s, `pnGoboMove`); Drift stays Tile-only, as now. `t = fx.fxTime({ epoch: <this client's start>, id: light.id })`: not `Date.now()` since 1970 (Swirl speed would lose precision).
@@ -249,7 +249,7 @@ Already on the kit (`createKit({ prefix: "pwm", storeKey: `${MODULE_ID}.panel.co
 
 ### Kit 1.8.0 (Wall Murals): the mural's motions from `fx.js`
 
-`import * as fx from "../kit/fx.js"` (README, *Image motion*). Sway, Frost and Glow stay Murals'.
+`import * as fx from "../node_modules/panel-kit/fx.js"` (README, *Image motion*). Sway, Frost and Glow stay Murals'.
 
 - [ ] **The look:** `lookFrom` takes `fx.fxLook(o)`'s keys (Spin, Drift, Direction as now; Ripple's new `rippleSize`, `rippleSpeed`, `rippleAngle`; new `swirl`, `swirlRadius`, `swirlSpeed`, `pulse`, `pulseSpeed`, `pulseShape`); Tile becomes `tile` off / repeat / mirror (`fx.tileOf(o.tile, o.repeat)` reads the old Repeat box).
 - [ ] **Moves:** `animatedLook`'s Spin and Drift → `fx.fxMove(look, t, size)` with `size` one copy of the image in squares (`|scaleX| × length / grid`, `|scaleY| × height / grid`), applied after `imageQ` (`map.apply(imageQ(…))`) or folded into the look from `map.angle` / `map.shift`; **remove** Murals' own Spin / Drift maths. `t` from `fx.fxTime({ id: wall.id })` (keep it small: Swirl speed).
@@ -283,7 +283,7 @@ Already on the kit (`createKit({ prefix: "pwm", storeKey: `${MODULE_ID}.panel.co
 
 New to the kit (2026-11-16). It works in the **Wall Config window**, which Slow Doors (`sd`) and Wall Murals (`pwm`) already share, so it adds its own section and leaves the window to them.
 
-- [ ] `panel.js`: `export const kit = createKit({ prefix: "ewh", storeKey: `${MODULE_ID}.panel.collapsed` })`, importing `createKit` from `kit/kit.js` (the path from `panel.js`). Every class, stored key and style sheet then carries `ewh`.
+- [ ] `panel.js`: `export const kit = createKit({ prefix: "ewh", storeKey: `${MODULE_ID}.panel.collapsed` })`, importing `createKit` from `node_modules/panel-kit/kit.js` (the path from `panel.js`). Every class, stored key and style sheet then carries `ewh`.
 - [ ] `kit.installStyles();` once, in the `init` hook.
 - [ ] **Its section in the wall sheet** (`renderWallConfig`, GM only if it writes flags): a `fieldset.ewh-section` with `data-ewh-key="ewh:main"`, built with the kit: `kit.ui.legend(…)` (an on/off box via `toggle`, with the wall's *effective* value, if it has one), rows with `kit.ui.row` / `ui.select` / `ui.number` / `ui.range`, `kit.ui.sub(…)` for sub-groups. Heights that run from low to very high: the weighted slider (`ui.range(…, { curve: { mid }, end: { at: "max", value: null, label } })` for a top that can be "none"). Then `kit.ui.finish(app, root, section)`.
 - [ ] **Don't run the whole-window helpers on the wall sheet:** no `kit.compact.hintsToTooltips`, `makeDialogCollapsibles`, `removeDuplicateSections`, `pinTop` or `pinFooter` there. Slow Doors already does them for that window; a second module doing them too would add a second (?) and a second arrow to Foundry's rows. Only `keepScroll` is shared: call `kit.keepScroll(app, root)` at the end of the render (one keeper per window, whichever module calls it).
@@ -292,7 +292,7 @@ New to the kit (2026-11-16). It works in the **Wall Config window**, which Slow 
 - [ ] **Saving:** `kit.fieldValue(el)` types each field (checkbox → boolean, numbers → number or null, text → text or null). Throttle saves while dragging in the module, on the field's `input` events (`change` comes once, on release).
 - [ ] **Game Settings:** in a `renderSettingsConfig` hook, `kit.settings.compact(root, { module: MODULE_ID })`, and a short description beside each setting's name in `lang/en.json` (`<name key without .Name>.Short`) where one helps.
 - [ ] Kit 1.6.2: **Game Settings: one line of description under each title** (the `.Short` text, else the hint's first sentence). Nothing to change in code. Where a first sentence is too long for one line, add a `.Short` key for that setting in `lang/en.json` (about 60 characters).
-- [ ] Anything Enhanced Wall Heights builds for its own panel that another module might want too (a control, a layout): build it under the `ewh` prefix in the module, and tell the user it's a kit candidate rather than editing `kit/`.
+- [ ] Anything Enhanced Wall Heights builds for its own panel that another module might want too (a control, a layout): build it under the `ewh` prefix in the module, and tell the user it's a kit candidate rather than editing the kit in `node_modules/panel-kit/`.
 
 ## Heightmaps (prefix `hm`)
 
