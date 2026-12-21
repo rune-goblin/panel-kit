@@ -256,6 +256,7 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Open
 
 - **Two row systems.** `kit.form` (Foundry's `form-group` markup, a 38% label column, core's pickers) and `ui.row` with `ui.range` (the kit's grid, the 45% label column, the kit's slider and number box) do the same job. Penumbra's Volumetrics tab is the only user of `kit.form`. Reconcile them: either the tab moves to `ui.row` and `kit.form` goes, or `ui` gains what the tab needs (a colour field that may be blank, core's pickers).
+- **Colour fields.** `form.color` and Penumbra's Soft Shadows tint field (`tintField` in its `ui/sections/soft-shadows.js`) both wrap core's `<color-picker>` with a blank value allowed. The kit's own rows have no colour field. One colour field should serve all three.
 - **Escaping.** `form.row` puts its label and hint in unescaped, as Penumbra did; `ui.row` escapes its hint.
 - **Wiring.** `form.wire` and `form.readouts` are called by hand; `ui.finish` wires a section in one call.
 
