@@ -46,6 +46,9 @@
  * `${prefix}-field`, `${prefix}-unit`, `${prefix}-end`, `${prefix}-grid`,
  * `${prefix}-note`, `${prefix}-actions`, `${prefix}-na`, `${prefix}-compact`
  * (on the window, for the whole-sheet tightening), `${prefix}-field-menu`.
+ * - kit.form (1.11.0): row, slider and color in Foundry's own form-group
+ *   markup (`${prefix}-form-row`, `-form-help`, `-form-value`,
+ *   `-form-tint-text`, `-form-tint-swatch`), with wire, readouts and show.
  */
 
 import { createPreview, previewCss } from "./preview.js";
@@ -53,7 +56,7 @@ import { FX_DEFAULTS, FX_RANGES, FX_TEXT, TILE_MODES, tileOf } from "./fx.js";
 
 export const KIT_VERSION = 1;
 /** Revision within a version (look and behaviour tweaks, no markup changes): tells copies apart. */
-export const KIT_REVISION = "1.10.2";
+export const KIT_REVISION = "1.11.0";
 
 const escapeAttr = s => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1289,13 +1292,72 @@ export function createKit({ prefix = "pk", storeKey, collapsedByDefault = /^$/, 
     });
   }
 
+  /* ---------- core form rows: Foundry's own form-group markup, from Penumbra's Volumetrics tab (1.11.0) ---------- */
+  /**
+   * Rows for a tab of a core sheet, in Foundry's `form-group` markup with core's <range-picker> and <color-picker>.
+   * They came from Penumbra as they were and stand beside `ui.row`, `ui.range` and the kit's colour rows; README,
+   * "Open", lists what is left to reconcile. `label`, `hint` and `input` go in unescaped, as they did in Penumbra.
+   */
+  const form = {
+    /** "Label (?)" on the left, the input on the right. The hint is a tooltip only. */
+    row(label, hint, input, cls = "") {
+      return `<div class="form-group ${c("form-row")} ${cls}">
+    <label>${label}<i class="fa-regular fa-circle-question ${c("form-help")}" data-tooltip="${hint}" aria-label="${hint}"></i></label>
+    <div class="form-fields">${input}</div>
+  </div>`;
+    },
+    /** Core's <range-picker> (number box included) when available, else a range and a readout. */
+    slider(name, value, min, max, step) {
+      if (globalThis.customElements?.get?.("range-picker")) {
+        return `<range-picker name="${name}" value="${value}" min="${min}" max="${max}" step="${step}"></range-picker>`;
+      }
+      return `<input type="range" name="${name}" value="${value}" min="${min}" max="${max}" step="${step}"><span class="${c("form-value")}">${value}</span>`;
+    },
+    /** A colour field that may be empty: core's <color-picker> when available, else a text field with a swatch. */
+    color(name, value, placeholder = "") {
+      const v = value ?? "";
+      if (globalThis.customElements?.get?.("color-picker")) {
+        return `<color-picker name="${name}" value="${v}" placeholder="${placeholder}"></color-picker>`;
+      }
+      return `<input type="text" name="${name}" value="${v}" placeholder="${placeholder}" class="${c("form-tint-text")}">
+    <input type="color" value="${v || "#ffffff"}" class="${c("form-tint-swatch")}" data-${P}-form-for="${name}">`;
+    },
+    /** After the rows are in the page: each swatch sets its text field, and a typed colour sets its swatch. */
+    wire(root) {
+      for (const sw of root.querySelectorAll(`.${c("form-tint-swatch")}`)) {
+        const text = root.querySelector(`[name="${sw.dataset[`${P}FormFor`]}"]`);
+        sw.addEventListener("input", () => { text.value = sw.value; text.dispatchEvent(new Event("change", { bubbles: true })); });
+        text.addEventListener("change", () => { if (/^#[0-9a-f]{6}$/i.test(text.value)) sw.value = text.value; });
+      }
+    },
+    /** Each plain range's readout shows its value (call on input). */
+    readouts(root) {
+      for (const input of root.querySelectorAll('input[type="range"]')) {
+        const out = input.nextElementSibling;
+        if (out?.classList.contains(c("form-value"))) out.textContent = input.value;
+      }
+    },
+    /** Show `text` in a field these builders made: a picker's inner inputs and a colour's swatch follow. */
+    show(root, input, text) {
+      input.value = text;
+      const tag = input.tagName?.toLowerCase();
+      if (tag === "color-picker") {
+        const t = input.querySelector('input[type="text"]'); if (t) t.value = text;
+      } else if (tag === "range-picker") {
+        for (const i of input.querySelectorAll("input")) i.value = text;
+      }
+      const sw = root.querySelector(`.${c("form-tint-swatch")}[data-${P}-form-for="${input.getAttribute("name")}"]`);
+      if (sw) sw.value = text || "#ffffff";
+    }
+  };
+
   const kit = {
     version: KIT_VERSION, prefix: P, cls: c,
     escapeAttr, escapeHtml, refit, helpIcon, helpOf, addHelp, addChevron,
     isCollapsed, saveCollapsed, makeCollapsible, linkSliders,
     weighted, weightedOf, wireWeighted, weightedScale, snapNear0, footerSwitch,
     handOver, followSelect, fieldValue, keepScroll, settings, linked, wireLinks,
-    ui, compact, menu, setFieldValue, kindOf, installStyles
+    ui, form, compact, menu, setFieldValue, kindOf, installStyles
   };
   /**
    * Shared row sets. rows.fx(name, values, opts): the image-motion rows (fx.js), as kit rows.
@@ -1531,5 +1593,13 @@ ${app} p.hint.${p}-hint-tip { display: none; }
 .${p}-field-menu button i { width: 1rem; text-align: center; opacity: 0.8; flex: 0 0 1rem; }
 .${p}-field-menu button:hover:not([disabled]) { background: rgba(255, 255, 255, 0.1); }
 .${p}-field-menu button[disabled] { opacity: 0.35; cursor: default; }
+.form-group.${p}-form-row { margin: 0; padding: 0; min-height: 0; align-items: center; }
+.form-group.${p}-form-row + .${p}-form-row { margin-top: 2px; }
+.form-group.${p}-form-row > label { flex: 0 0 38%; max-width: 38%; display: flex; align-items: center; gap: 0.35em; line-height: 1.2; white-space: nowrap; }
+.form-group.${p}-form-row > .form-fields { flex: 1; gap: 0.5em; }
+.form-group.${p}-form-row > .form-fields input[type="range"] { flex: 1; }
+.form-group .${p}-form-help { font-size: 0.8em; opacity: 0.55; cursor: help; }
+.form-group .${p}-form-help:hover { opacity: 1; }
+.form-group .${p}-form-value { min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; opacity: 0.8; }
 ${previewCss(p)}`;
 }

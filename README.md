@@ -1,4 +1,4 @@
-# Panel kit (v1, revision 1.10.2)
+# Panel kit (v1, revision 1.11.0)
 
 The compact config-panel look and behaviour shared by Penumbra (lights, `pn`), Slow Doors (walls, `sd`), Penumbra – Wall Murals (walls, `pwm`) and Heightmaps (regions, `hm`). It came out of Penumbra's light panel, which is now built on it with no visible change.
 
@@ -6,7 +6,7 @@ The compact config-panel look and behaviour shared by Penumbra (lights, `pn`), S
 
 **Installing or updating it in a module: follow `INSTALL.md`** (a checklist per module, safe to run at any time).
 
-- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module lists it in `dependencies` in its `package.json`: `"panel-kit": "github:rune-goblin/panel-kit#1.10.2"`. `npm install` fetches that tag from GitHub into `node_modules/panel-kit/`; there's no npm account or registry.
+- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module lists it in `dependencies` in its `package.json`: `"panel-kit": "github:rune-goblin/panel-kit#1.11.0"`. `npm install` fetches that tag from GitHub into `node_modules/panel-kit/`; there's no npm account or registry.
 - The module imports the kit from `node_modules/panel-kit/` by relative path (Foundry loads modules in the browser, which can't resolve a bare `"panel-kit"`). Its release zip carries `node_modules/panel-kit/`, so users install nothing extra and every module still works on its own.
 - Never edit the kit inside a module. Change it here, tag it, then raise the tag in each module's `package.json`.
 - Nothing is global. Every class, localStorage key and injected style sheet carries the module's own **prefix** (`pn` Penumbra, `sd` Slow Doors, `hm` Heightmaps). Two modules carrying different kit versions therefore never fight. That's why the CSS lives in `kit.js` (`kitCss(prefix)`) and is injected per prefix, instead of a static `.css` file.
@@ -221,6 +221,15 @@ The motions Penumbra's gobos and Wall Murals share, as pure maths (no Foundry, D
 
 `kit.ui.pair(nameX, nameY, x, y, { placeholder, step, link, linkHint })`: two number boxes, `step="any"` (a drag sets any value; the arrows step by `step`). With `link`, a link button: pressed (at first when both are equal), typing in one sets the other to the same size, keeping its sign. A preview handle sets both itself. `kit.linked(name)` reads it.
 
+### Core form rows (1.11.0, `kit.form`)
+
+Rows for a tab of a core sheet, in Foundry's own `form-group` markup. They came from Penumbra's Volumetrics tab unchanged apart from their class names.
+
+- `form.row(label, hint, input, cls)`: `<div class="form-group <p>-form-row">` with the label, a `<p>-form-help` (?) icon that carries the hint as its tooltip, and the input in `.form-fields`.
+- `form.slider(name, value, min, max, step)`: core's `<range-picker>` when the page has it, else a range and a `<p>-form-value` readout.
+- `form.color(name, value, placeholder)`: core's `<color-picker>` when the page has it, else a text field (`<p>-form-tint-text`) and a swatch (`<p>-form-tint-swatch`, `data-<p>-form-for`). Blank is a value.
+- `form.wire(root)` pairs each swatch with its text field. `form.readouts(root)` updates the readouts; call it on input. `form.show(root, input, text)` puts a value in a field, its picker's inner inputs and its swatch.
+
 ### Markup it styles
 
 - A section: `<fieldset class="<p>-section" data-<p>-key="…"><legend>…</legend><div class="<p>-grid">rows…</div></fieldset>`.
@@ -244,9 +253,16 @@ These parts are still in Penumbra. They're candidates to move once a second pane
 
 And in Slow Doors, waiting for a second panel: the macro entry list (rows of select + checkboxes + remove, and an add button). Penumbra has one macro slot per light; it could become the one-slot case of a list.
 
+## Open
+
+- **Two row systems.** `kit.form` (Foundry's `form-group` markup, a 38% label column, core's pickers) and `ui.row` with `ui.range` (the kit's grid, the 45% label column, the kit's slider and number box) do the same job. Penumbra's Volumetrics tab is the only user of `kit.form`. Reconcile them: either the tab moves to `ui.row` and `kit.form` goes, or `ui` gains what the tab needs (a colour field that may be blank, core's pickers).
+- **Escaping.** `form.row` puts its label and hint in unescaped, as Penumbra did; `ui.row` escapes its hint.
+- **Wiring.** `form.wire` and `form.readouts` are called by hand; `ui.finish` wires a section in one call.
+
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 1.11.0 (2026-12-21): `kit.form`: the row, slider and colour field of Penumbra's Volumetrics tab, in Foundry's `form-group` markup, with their CSS. They stand beside `ui.row` for now; "Open" above lists what is left to reconcile.
 - 1.10.2 (2026-12-19): ships as an npm dependency: a module imports the kit from `node_modules/panel-kit/` and keeps no `kit/` copy. `sync.mjs` (`panel-kit-sync`, `npm run kit:sync`) is gone. No code change.
 - 1.10.1 (2026-11-30): the rows beside a preview card (`cardHtml({ sideGrid: true })`) take their labels' own width instead of the 45% label column, so there's no wide gap between a label and its control there; the controls still line up.
 - 1.10.0 (2026-11-30): forms always save: the kit's number boxes (and the hidden field behind each weighted slider, which counted in steps of 1) take any value (`step="any"`; arrows step by the row's step, typed values past min / max are put back inside), and a form the browser still won't save says why in the console and a notification. Tab goes box to box (sliders out of the tab order; arrow keys on the boxes). Weighted sliders: no dead zone at a curved low end (the first step within 2–3% of the travel), and `curve.symmetric` for a −max…max slider with 0 in the middle (Spin, Drift, Swirl, Swirl speed). Rows that only matter while another is on are dimmed while it's 0 (`data-<p>-needs`, `<p>-idle`: Swirl size and speed without Swirl…). fx.js: Ripple tint (0–2, default 1: crests lighter, troughs darker; replaces the grid-like darkening), Pulse up to 2 (as a ratio: 3× to a third), Drift both ways (−10…10; round a lantern, inwards), Swirl speed needs Swirl and turns ±90° per crossfade (was ±30°). `kit.preview.snapGrid`.
