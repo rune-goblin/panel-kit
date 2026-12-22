@@ -1,4 +1,4 @@
-# Panel kit (v1, revision 1.11.0)
+# Panel kit (v1, revision 1.11.1)
 
 The compact config-panel look and behaviour shared by Penumbra (lights, `pn`), Slow Doors (walls, `sd`), Penumbra – Wall Murals (walls, `pwm`) and Heightmaps (regions, `hm`). It came out of Penumbra's light panel, which is now built on it with no visible change.
 
@@ -263,6 +263,7 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 1.11.1 (2026-12-22): a menu closed by a choice drops its document listeners. They stayed, and closed the next menu at the pointer's press, before its click: every second choice was lost.
 - 1.11.0 (2026-12-21): `kit.form`: the row, slider and colour field of Penumbra's Volumetrics tab, in Foundry's `form-group` markup, with their CSS. They stand beside `ui.row` for now; "Open" above lists what is left to reconcile.
 - 1.10.2 (2026-12-19): ships as an npm dependency: a module imports the kit from `node_modules/panel-kit/` and keeps no `kit/` copy. `sync.mjs` (`panel-kit-sync`, `npm run kit:sync`) is gone. No code change.
 - 1.10.1 (2026-11-30): the rows beside a preview card (`cardHtml({ sideGrid: true })`) take their labels' own width instead of the 45% label column, so there's no wide gap between a label and its control there; the controls still line up.

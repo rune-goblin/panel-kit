@@ -56,7 +56,7 @@ import { FX_DEFAULTS, FX_RANGES, FX_TEXT, TILE_MODES, tileOf } from "./fx.js";
 
 export const KIT_VERSION = 1;
 /** Revision within a version (look and behaviour tweaks, no markup changes): tells copies apart. */
-export const KIT_REVISION = "1.11.0";
+export const KIT_REVISION = "1.11.1";
 
 const escapeAttr = s => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1117,8 +1117,14 @@ export function createKit({ prefix = "pk", storeKey, collapsedByDefault = /^$/, 
   const CLIP = "__panelKitClipboard1";
   const clip = () => globalThis[CLIP] ?? null;
   const menuClass = c("field-menu");
+  // The open menu's document listeners; a menu that closes by a choice drops them too, or they would close the next menu.
+  let stopMenu = null;
   const menu = {
-    close() { document.querySelectorAll(`.${menuClass}`).forEach(m => m.remove()); },
+    close() {
+      document.querySelectorAll(`.${menuClass}`).forEach(m => m.remove());
+      stopMenu?.();
+      stopMenu = null;
+    },
     /** items: [{ info, label } | { label, icon, disabled, action }] at screen x, y. */
     open(x, y, items) {
       menu.close();
@@ -1139,10 +1145,12 @@ export function createKit({ prefix = "pk", storeKey, collapsedByDefault = /^$/, 
         try { await items[Number(b.dataset.i)].action(); }
         catch (err) { console.error(`${P} | panel menu`, err); if (i18n.menuError) globalThis.ui?.notifications?.error(i18n.menuError); }
       });
-      const away = ev => { if (!nav.contains(ev.target)) { menu.close(); off(); } };
-      const key = ev => { if (ev.key === "Escape") { menu.close(); off(); } };
-      const off = () => { document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", key, true); };
-      setTimeout(() => { document.addEventListener("pointerdown", away, true); document.addEventListener("keydown", key, true); });
+      const away = ev => { if (!nav.contains(ev.target)) menu.close(); };
+      const key = ev => { if (ev.key === "Escape") menu.close(); };
+      let closed = false;
+      stopMenu = () => { closed = true; document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", key, true); };
+      // After this event: the click that opened the menu would close it.
+      setTimeout(() => { if (closed) return; document.addEventListener("pointerdown", away, true); document.addEventListener("keydown", key, true); });
       return nav;
     },
     /**
