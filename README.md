@@ -1,4 +1,4 @@
-# Panel kit (v1, revision 1.11.1)
+# Panel kit (v2, revision 2.0.0)
 
 The compact config-panel look and behaviour shared by Penumbra (lights, `pn`), Slow Doors (walls, `sd`), Penumbra – Wall Murals (walls, `pwm`) and Heightmaps (regions, `hm`). It came out of Penumbra's light panel, which is now built on it with no visible change.
 
@@ -6,7 +6,7 @@ The compact config-panel look and behaviour shared by Penumbra (lights, `pn`), S
 
 **Installing or updating it in a module: follow `INSTALL.md`** (a checklist per module, safe to run at any time).
 
-- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module lists it in `dependencies` in its `package.json`: `"panel-kit": "github:rune-goblin/panel-kit#1.11.0"`. `npm install` fetches that tag from GitHub into `node_modules/panel-kit/`; there's no npm account or registry.
+- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module lists it in `dependencies` in its `package.json`: `"panel-kit": "github:rune-goblin/panel-kit#2.0.0"`. `npm install` fetches that tag from GitHub into `node_modules/panel-kit/`; there's no npm account or registry.
 - The module imports the kit from `node_modules/panel-kit/` by relative path (Foundry loads modules in the browser, which can't resolve a bare `"panel-kit"`). Its release zip carries `node_modules/panel-kit/`, so users install nothing extra and every module still works on its own.
 - Never edit the kit inside a module. Change it here, tag it, then raise the tag in each module's `package.json`.
 - Nothing is global. Every class, localStorage key and injected style sheet carries the module's own **prefix** (`pn` Penumbra, `sd` Slow Doors, `hm` Heightmaps). Two modules carrying different kit versions therefore never fight. That's why the CSS lives in `kit.js` (`kitCss(prefix)`) and is injected per prefix, instead of a static `.css` file.
@@ -69,9 +69,8 @@ Remember to add `node_modules/panel-kit/` to the module's release zip: all of it
 | `kit.menu.copyItem(el, value, label)`, `kit.menu.pasteItem(el, {some, none}, show)` | Copy and paste between fields (this client). One clipboard for every module's kit (1.6.4): copy in Slow Doors, paste in Murals. |
 | `kit.setFieldValue(el, v)` | Sets a field as if the user typed it, firing input and change events. |
 | `kit.preview.define({ draw, handle, … })` | A preview card in a sheet section and its pop-out window, two views of one controller per open sheet (1.7.0). See *Preview card and window* below. |
-| `kit.rows.placement(name, values, { only, fits, defaults, text })` | An image's Fit, Tile, Scale X / Y (linked), Offset X / Y, Rotation, Fill, Opacity: the same rows for a mural and a gobo (1.9.0). See *Placement rows* below. |
+| `kit.rows.fields(name, values, fields, { text, hints, group })` | Rows built from the field descriptions a module passes in: selects, sliders, X / Y pairs and colour fields. The module owns every field, option, default and word (2.0.0). See *Rows from field descriptions* below. |
 | `kit.ui.pair(nameX, nameY, x, y, { placeholder, step, link })` | Two number boxes on a row (X, Y), with a link button that keeps them the same size while pressed (1.9.0). `kit.linked(name)`: whether it's pressed. |
-| `kit.rows.fx(name, values, { only, text, hints, follow })` | The image-motion rows (Spin, Drift, Direction, Pulse, Swirl, Ripple, Tile), the same ranges and labels in every panel (1.8.0). See *Image motion* below. |
 
 ### Weighted slider
 
@@ -210,14 +209,22 @@ The motions Penumbra's gobos and Wall Murals share, as pure maths (no Foundry, D
 - **Ripple:** `ripple` 0–1, `rippleSize` (one wave, squares), `rippleSpeed` (waves a second; 0 still), `rippleAngle` (blank: standing waves both ways; an angle: one travelling wave that way), `rippleTint` (1.10.0, 0–2, default 1: the crests up to `RIPPLE_TINT` (0.12) × tint lighter and the troughs as much darker; `k` can be above 1). It pushes at most `RIPPLE_AMP` (0.06) × the wavelength.
 - **Tile:** `"off"` (outside 0–1 is the module's Fill), `"repeat"`, `"mirror"` (every other copy flipped: no seams). `tileOf(v, repeat)` reads old booleans (`true` → repeat).
 - **Clock:** `fxTime({ now, epoch, id })`: seconds on this client's clock (default since the page loaded) plus `phaseOf(id)` so neighbours don't move in step. Every motion is wrapped on the CPU (1.9.0: Swirl speed too, tested at a day of t), so any t works.
-- **Helpers** for Penumbra's Omni map: `pulseScale(look, t)`, `swirlFalloff(r, radius)`. Also `fxLook(o)` (every key, clamped to `FX_RANGES`, `FX_DEFAULTS` filled), `fxMoving(o)`, `FX_KEYS`, `FX_TEXT` (English labels, hints, option names).
+- **Helpers** for Penumbra's Omni map: `pulseScale(look, t)`, `swirlFalloff(r, radius)`. Also `fxLook(o)` (every key, clamped to `FX_RANGES`, `FX_DEFAULTS` filled), `fxMoving(o)`, `FX_KEYS`, `FX_FIELDS` (the motion's fields as descriptions for `kit.rows.fields`), `FX_TEXT` (English labels, hints, option names).
 - **Motion never changes what a player can make out:** sight, token tests and fog read the still image (shared rule 1).
 
-**The rows:** `kit.rows.fx(name, values, opts)` builds kit rows for every key (or `only: [...]`, in that order): sliders with `FX_RANGES`' ranges, the defaults as placeholders, plain numbers throughout (1.9.0: Pulse 0–0.5, Ripple 0–1, Swirl size 0.05–10; no %), Ripple direction's far right “Standing” (blank), Pulse shape and Tile as selects. The settings that tune the one above them (Direction, Pulse speed and shape, Swirl size and speed, Ripple size, speed, direction and tint) sit in a little (`<p>-row-sub`, also for a module's own rows), and are dimmed while that one is 0 (1.10.0: `data-<p>-needs="<its field>"` on the row, wired by `ui.finish`; class `<p>-idle`; still usable). Spin, Drift, Swirl and Swirl speed are symmetric sliders, 0 in the middle. `name`: a field-name prefix (`"flags.penumbra.gobo."`) or `k => name`. `text: k => …` for your own (localized) labels, hints and options by `FX_TEXT`'s keys (`"spin"`, `"spinHint"`, `"tile_mirror"`). Drift and Direction carry `data-<p>-types="repeat,mirror"`: `kit.followSelect(root, section, '[name="<Tile's field>"]')` dims them while Tile is off. `kit.ui.row` takes `attrs` for this (1.8.0). Wired by `ui.finish`. Rows have classes `<p>-fx-<key>`.
+**The rows:** `kit.rows.fields(name, values, FX_FIELDS, { text, group: "fx" })` builds a kit row for every motion field. `FX_FIELDS` is data: a module picks, reorders and changes entries before it passes them, for example a Tile select with two options (`{ ...field, options: ["repeat", "mirror"], default: "repeat" }`). The select's value is the module's to normalise (`tileOf` reads old booleans). `FX_TEXT` holds English words by key (`"spin"`, `"spinHint"`, `"tile_mirror"`); pass `k => FX_TEXT[k]` or your own localized words.
 
-### Placement rows (1.9.0)
+### Rows from field descriptions (2.0.0)
 
-`kit.rows.placement(name, values, opts)`: an image's placement, the same rows for a mural and a gobo, all plain numbers: **Fit** (`fits`: the choices, default stretch / fit / cover; Murals adds "height"), **Tile** (off / repeat / mirror, as fx.js), **Scale** (X / Y, `ui.pair` with its link: 1 as placed, negative flips), **Offset** (X / Y: 1 is one whole frame across), **Rotation** (−180 to 180°), **Fill** and **Opacity** (outside the image while it doesn't tile; rows `<p>-place-fill`, dim them while Tile is on). `name`, `values`, `only`, `text` (`PLACEMENT_TEXT`'s keys), `hints` as `rows.fx`; `defaults` for the placeholders. Rows have classes `<p>-place-<key>`. What each field does to the image stays the module's.
+The kit supplies components. A module supplies their content: which fields a panel has, each field's options, range, default and words. `kit.rows.fields(name, values, fields, { text, hints, group })` returns one kit row per description, in the order given.
+
+- `name`: a field-name prefix (`"flags.penumbra.gobo."`) or `k => name`. `values`: the saved values by key; a blank shows the default as its placeholder.
+- A description has `key` and one of: `{ options: [value, …], default }` (a select), `{ min, max, step, unit, default }` (a slider and box; `mid` and `symmetric` for a weighted curve, `scale` to show the value × scale, `none: true` for a blank far right), `{ pair: [keyX, keyY], step, default, link }` (two number boxes, `ui.pair`), `{ colour: true, default }` (a colour field).
+- Optional on any description: `needs: "<key>"` sets the row in a little (`<p>-row-sub`) and dims it while that field is 0 (`data-<p>-needs`, class `<p>-idle`, still usable); `types: "a,b"` lets `kit.followSelect` dim it unless its select holds one of them; `cls` adds classes.
+- `text: k => word` gives the label (`"<key>"`), the hint (`"<key>Hint"`), an option's word (`"<key>_<option>"`), a blank far right's word (`"<key>_none"`) and a pair's link tooltip (`"<key>Link"`). A key with no word shows as itself, so a missing word is plain to see.
+- `hints: false` for no (?). `group`: a row's class is `<p>-<group>-<key>`.
+
+An image's placement (Fit, Tile, Scale, Offset, Rotation, Fill) is a module's own list of descriptions. What each field does to the image is the module's too.
 
 `kit.ui.pair(nameX, nameY, x, y, { placeholder, step, link, linkHint })`: two number boxes, `step="any"` (a drag sets any value; the arrows step by `step`). With `link`, a link button: pressed (at first when both are equal), typing in one sets the other to the same size, keeping its sign. A preview handle sets both itself. `kit.linked(name)` reads it.
 
@@ -244,7 +251,7 @@ CSS variables per prefix (on `:root`), so a tweak is one line: `--<p>-ctl-h` (ev
 
 ## The rule that keeps it small
 
-Something goes into the kit only once **two** panels need it. Anything about lights, walls or regions stays in its module.
+A component goes into the kit only once **two** panels need it. The kit holds no content: a panel's fields, their options, defaults and words belong to its module. Anything about lights, walls or regions stays in its module.
 
 These parts are still in Penumbra. They're candidates to move once a second panel needs them:
 
@@ -263,6 +270,7 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 2.0.0 (2026-12-22): the kit holds components and no content. `kit.rows.fields(name, values, fields, opts)` builds rows from descriptions the module passes in. `kit.rows.fx`, `kit.rows.placement`, `kit.rows.order` and `PLACEMENT_TEXT` are gone, and `kit.js` no longer imports `fx.js`. `fx.js` describes its own fields as `FX_FIELDS`. A module on 1.x keeps working at its pinned tag; `INSTALL.md` lists what to change on the way to 2.0.0.
 - 1.11.1 (2026-12-22): a menu closed by a choice drops its document listeners. They stayed, and closed the next menu at the pointer's press, before its click: every second choice was lost.
 - 1.11.0 (2026-12-21): `kit.form`: the row, slider and colour field of Penumbra's Volumetrics tab, in Foundry's `form-group` markup, with their CSS. They stand beside `ui.row` for now; "Open" above lists what is left to reconcile.
 - 1.10.2 (2026-12-19): ships as an npm dependency: a module imports the kit from `node_modules/panel-kit/` and keeps no `kit/` copy. `sync.mjs` (`panel-kit-sync`, `npm run kit:sync`) is gone. No code change.

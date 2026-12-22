@@ -208,6 +208,13 @@ The kit's side is done (the Update button, Tab, Drift's dead zone, Pulse to 2, D
 - [ ] **An Image section above Placement** (the user, 2026-11-30): the Gobo tab's Image and Custom Image rows move out of Placement into their own sub-group above it, `kit.ui.sub("pn:gobo:image", L(…Image), <Image + Custom Image rows>)`, as the mural's Image sub-group; Placement then starts with Projection (and Copies). The same in the window's panel.
 - [ ] The rows beside the card: nothing to do if they're in `cardHtml({ side, sideGrid: true })` (their label column now fits the labels, no wide gap); rows of your own grid there: put them in `sideGrid` instead.
 
+### Kit 2.0.0 (Penumbra): the module owns its rows' content
+
+- [ ] **Motion rows:** `kit.rows.fx(prefix, values, { only, text })` becomes `kit.rows.fields(prefix, values, fields, { text, group: "fx" })`, with `fields` picked from `FX_FIELDS` (`fx.js`) by key, in your order. Row classes stay `pn-fx-<key>`.
+- [ ] **Placement rows:** `kit.rows.placement(…)` becomes `kit.rows.fields(prefix, values, fields, { text, group: "place" })` with your own descriptions: Fit (`options`), Tile (`options`, per light type), Scale (`pair: ["scaleX", "scaleY"], link: true`), Offset (`pair: ["offsetX", "offsetY"]`), Rotation (`min: -180, max: 180, step: 1, unit: "°"`). The link tooltip's word is `"scaleLink"` (was `"linkScale"`).
+- [ ] **Words:** the kit has no English fallback for placement. Every label, hint and option word comes from your language file; `FX_TEXT` still holds the motion's English.
+- [ ] **Tile's value:** pass the mode you want selected (`tileOf` from `fx.js` reads old booleans); the kit no longer normalises it.
+
 ## Penumbra – Wall Murals (prefix `pwm`)
 
 Already on the kit (`createKit({ prefix: "pwm", storeKey: `${MODULE_ID}.panel.collapsed` })`, `kit.installStyles()` in `injectCSS`). Kit 1.5 has the pieces `wall-sheet.js` built for itself; switch over and remove the module's own copies (until they're removed, the kit's and the module's rules both apply, and some things dim twice):
@@ -278,6 +285,13 @@ Already on the kit (`createKit({ prefix: "pwm", storeKey: `${MODULE_ID}.panel.co
 ### Kit 1.10.1 (Wall Murals)
 
 - [ ] The Placement rows beside the card: nothing to do if they're in `cardHtml({ side, sideGrid: true })` (the gap between labels and controls is gone); if they're in a grid of your own, use `sideGrid: true` instead.
+
+### Kit 2.0.0 (Wall Murals): the module owns its rows' content
+
+- [ ] **Motion rows:** `kit.rows.fx(prefix, values, { only, text })` becomes `kit.rows.fields(prefix, values, fields, { text, group: "fx" })`, with `fields` picked from `FX_FIELDS` (`fx.js`) by key, in your order. Row classes stay `pwm-fx-<key>`.
+- [ ] **Placement rows:** `kit.rows.placement(…)` becomes `kit.rows.fields(prefix, values, fields, { text, group: "place" })` with your own descriptions: Fit (`options`, with `"height"`), Tile (`options`), Scale (`pair: ["scaleX", "scaleY"], link: true`), Offset (`pair: ["offsetX", "offsetY"]`), Rotation, Fill (`key: "fillColor", colour: true, cls: "pwm-place-fill"`) and Opacity (`key: "fillOpacity", min: 0, max: 1, step: 0.05, cls: "pwm-place-fill"`). The link tooltip's word is `"scaleLink"` (was `"linkScale"`); Fill's and Opacity's words are keyed by their field keys.
+- [ ] **Words:** the kit has no English fallback for placement; they come from your language file.
+- [ ] **Tile's value:** pass the mode you want selected (`tileOf` from `fx.js` reads old booleans).
 
 ## Enhanced Wall Heights (prefix `ewh`)
 

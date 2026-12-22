@@ -1,6 +1,6 @@
 {
   "name": "panel-kit",
-  "version": "1.11.1",
+  "version": "2.0.0",
   "description": "Panel kit: the compact config-panel look shared by Penumbra, Slow Doors, Wall Murals and Heightmaps; each module installs it as an npm dependency",
   "type": "module",
   "private": true,

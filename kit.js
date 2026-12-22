@@ -36,10 +36,9 @@
  *   one compact line each (description behind a (?), a short one after it).
  * - preview.define({ draw, handle, … }) (preview.js, 1.7.0): the in-sheet
  *   card and the pop-out window, two views of one controller per sheet.
- * - rows.fx(name, values, { only }) (1.8.0): the image-motion rows (fx.js's
- *   Spin, Drift, Pulse, Swirl, Ripple, Tile), the same in every panel.
- * - rows.placement(name, values, { only, fits }) and ui.pair (1.9.0): an
- *   image's Fit, Tile, Scale X / Y (linked), Offset X / Y, Rotation, Fill.
+ * - rows.fields(name, values, fields, { text, group }) (2.0.0): rows built
+ *   from the field descriptions a module passes in. The module owns every
+ *   field, option, default and label. ui.pair: two number boxes on a row.
  *
  * Class names: `${prefix}-section`, `${prefix}-row`, `${prefix}-label`,
  * `${prefix}-help`, `${prefix}-chev`, `${prefix}-collapsed`, `${prefix}-slide`,
@@ -52,11 +51,10 @@
  */
 
 import { createPreview, previewCss } from "./preview.js";
-import { FX_DEFAULTS, FX_RANGES, FX_TEXT, TILE_MODES, tileOf } from "./fx.js";
 
 export const KIT_VERSION = 1;
 /** Revision within a version (look and behaviour tweaks, no markup changes): tells copies apart. */
-export const KIT_REVISION = "1.11.1";
+export const KIT_REVISION = "2.0.0";
 
 const escapeAttr = s => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -101,19 +99,6 @@ export function weightedScale({ min = 0, max = 1, mid, zeroAt, below = 1.5, midA
 
 /** Steps finer near 0: 0.5 under 10, 1 under 50, 5 above (`snap: "near0"`). */
 export const snapNear0 = v => { const a = Math.abs(v), st = a < 10 ? 0.5 : a < 50 ? 1 : 5; return roundTo(v, st); };
-
-/** English texts for rows.placement (a module passes its own, localized). */
-export const PLACEMENT_TEXT = Object.freeze({
-  fit: "Fit", fitHint: "How the image meets its frame: stretched to it, fitted inside it, or covering it.",
-  fit_stretch: "Stretch", fit_fit: "Fit", fit_cover: "Cover", fit_height: "Wall height from image",
-  tile: "Tile", tileHint: "Outside the image: nothing, copies of it, or copies flipped in turn (no seams).",
-  tile_off: "Off", tile_repeat: "Repeat", tile_mirror: "Mirror",
-  scale: "Scale", scaleHint: "The image's size: 1 as placed, 2 twice as big; a negative number flips it.", linkScale: "Keep X and Y the same size",
-  offset: "Offset", offsetHint: "Moves the image: 1 is one whole frame across.",
-  rotation: "Rotation", rotationHint: "Turns the image about its middle.",
-  fill: "Fill", fillHint: "Outside the image, while it doesn't tile: this colour.",
-  opacity: "Opacity", opacityHint: "How much of Fill's colour (0: clear, 1: solid)."
-});
 
 /**
  * A kit for one module.
@@ -1368,71 +1353,49 @@ export function createKit({ prefix = "pk", storeKey, collapsedByDefault = /^$/, 
     ui, form, compact, menu, setFieldValue, kindOf, installStyles
   };
   /**
-   * Shared row sets. rows.fx(name, values, opts): the image-motion rows (fx.js), as kit rows.
+   * rows.fields(name, values, fields, opts): one kit row per field description. The module owns the content: which
+   * fields, their options, ranges, defaults and words.
    * - name: a field-name prefix ("flags.penumbra.gobo.") or k => the field's name;
    * - values: the saved values by key (blank: the default, shown as the placeholder);
-   * - only: the keys to show, in that order (default: all, FX_ROW_ORDER); text: k => label / hint
-   *   (FX_TEXT's keys: "spin", "spinHint", "tile_mirror", …; English by default); hints: false for no (?);
-   * - follow: true (default): Drift and Direction carry data-<p>-types="repeat,mirror", so
-   *   kit.followSelect(root, section, '[name="<Tile's name>"]') dims them while Tile is off.
-   * Percent rows (Pulse, Swirl size, Ripple) keep 0–1 in their field; Ripple direction's far right is "Standing"
-   * (blank). Wired by ui.finish like any kit row.
+   * - fields: descriptions, in the order shown. Each has `key` and one of:
+   *     { options: [value, …], default }                          a select; its words are text("<key>_<value>")
+   *     { min, max, step, unit, default, mid, symmetric, scale, none }   a slider and box (ui.range). mid: a weighted
+   *       curve; scale: shown × this; none: the far right is blank, worded text("<key>_none")
+   *     { pair: [keyX, keyY], step, default, link }               two number boxes (ui.pair); link words: text("<key>Link")
+   *     { colour: true, default }                                 a colour field
+   *   and optionally `needs` (another field's key: this row is set in and dimmed while that one is 0), `types`
+   *   ("a,b": dimmed by kit.followSelect unless its select holds one of them) and `cls`.
+   * - text: k => the word for "<key>" (label), "<key>Hint", "<key>_<option>". A key with no word shows as itself.
+   * - hints: false for no (?); group: the rows' class is <p>-<group>-<key>.
+   * Wired by ui.finish like any kit row.
    */
-  const FX_ROW_ORDER = ["spin", "drift", "driftAngle", "pulse", "pulseSpeed", "pulseShape", "swirl", "swirlRadius", "swirlSpeed", "ripple", "rippleSize", "rippleSpeed", "rippleAngle", "rippleTint", "tile"];
-  const FX_NEEDS = { driftAngle: "drift", pulseSpeed: "pulse", pulseShape: "pulse", swirlRadius: "swirl", swirlSpeed: "swirl", rippleSize: "ripple", rippleSpeed: "ripple", rippleAngle: "ripple", rippleTint: "ripple" };
-  const FX_SUB = new Set(Object.keys(FX_NEEDS));
+  const fieldControl = (f, at) => {
+    const { nm, raw, T } = at;
+    const shown = raw(f.key) === "" ? f.default : raw(f.key);
+    if (f.options) return ui.select(nm(f.key), shown, f.options.map(o => [o, escapeHtml(T(`${f.key}_${o}`))]));
+    if (f.pair) return ui.pair(nm(f.pair[0]), nm(f.pair[1]), raw(f.pair[0]), raw(f.pair[1]), { placeholder: f.default, step: f.step, link: !!f.link, linkHint: f.link ? T(`${f.key}Link`) : "" });
+    if (f.colour) return colourField(nm(f.key), raw(f.key) || f.default);
+    if (f.none) return ui.range(nm(f.key), raw(f.key), f.min, f.max, f.step, f.unit, { end: { at: "max", value: null, label: T(`${f.key}_none`) } });
+    if (f.scale) return ui.range(nm(f.key), raw(f.key), f.min * f.scale, f.max * f.scale, f.step * f.scale, f.unit, { scale: f.scale, placeholder: Math.round(f.default * f.scale * 100) / 100 });
+    return ui.range(nm(f.key), raw(f.key), f.min, f.max, f.step, f.unit, f.mid ? { curve: { mid: f.mid, symmetric: !!f.symmetric }, placeholder: f.default } : { placeholder: f.default });
+  };
+  const colourField = (n, v) => (globalThis.customElements?.get?.("color-picker") ? `<color-picker name="${escapeAttr(n)}" value="${escapeAttr(v)}"></color-picker>` : `<input type="color" name="${escapeAttr(n)}" value="${escapeAttr(v)}">`);
   const rows = {
-    order: FX_ROW_ORDER,
-    fx(name, values = {}, { only = null, text = null, hints = true, follow = true } = {}) {
-      const nm = k => (typeof name === "function" ? name(k) : `${name ?? ""}${k}`);
-      const T = k => { const t = text?.(k); return t === undefined || t === null || t === "" ? (FX_TEXT[k] ?? k) : t; };
-      const raw = k => { const v = values?.[k]; return v === null || v === undefined ? "" : v; };
-      const one = k => {
-        const r = FX_RANGES[k];
-        if (!r) return "";
-        let control;
-        if (r.options) control = ui.select(nm(k), k === "tile" ? tileOf(values?.tile, values?.repeat) : (raw(k) === "" ? FX_DEFAULTS[k] : raw(k)), r.options.map(o => [o, escapeHtml(T(`${k}_${o}`))]));
-        else if (r.none) control = ui.range(nm(k), raw(k), r.min, r.max, r.step, r.unit, { end: { at: "max", value: null, label: T(`${k}_none`) } });
-        else if (r.scale) control = ui.range(nm(k), raw(k), r.min * r.scale, r.max * r.scale, r.step * r.scale, r.unit, { scale: r.scale, placeholder: Math.round(FX_DEFAULTS[k] * r.scale * 100) / 100 });
-        else control = ui.range(nm(k), raw(k), r.min, r.max, r.step, r.unit, r.mid ? { curve: { mid: r.mid, symmetric: !!r.symmetric }, placeholder: FX_DEFAULTS[k] } : { placeholder: FX_DEFAULTS[k] });
-        const types = follow && (k === "drift" || k === "driftAngle") ? "repeat,mirror" : null;
-        // 1.9.0: a setting that tunes the one above it (Direction under Drift, Pulse speed under Pulse…) sits in a little;
-        // 1.10.0: and is dimmed while that one is 0 (data-<p>-needs; Swirl size and speed do nothing without Swirl).
-        const under = FX_SUB.has(k) ? ` ${c("row-sub")}` : "";
+    fields(name, values = {}, fields = [], { text = null, hints = true, group = "field" } = {}) {
+      const keys = new Set(fields.map(f => f.key));
+      const at = {
+        nm: k => (typeof name === "function" ? name(k) : `${name ?? ""}${k}`),
+        raw: k => { const v = values?.[k]; return v === null || v === undefined ? "" : v; },
+        T: k => { const t = text?.(k); return t === undefined || t === null || t === "" ? k : t; }
+      };
+      const one = f => {
         const attrs = {};
-        if (types) attrs[`data-${P}-types`] = types;
-        if (FX_NEEDS[k] && (only ?? FX_ROW_ORDER).includes(FX_NEEDS[k])) attrs[`data-${P}-needs`] = nm(FX_NEEDS[k]);
-        return ui.row(escapeHtml(T(k)), hints ? escapeHtml(T(`${k}Hint`)) : "", control, { cls: `${c(`fx-${k}`)}${under}`, attrs });
+        if (f.types) attrs[`data-${P}-types`] = f.types;
+        if (f.needs && keys.has(f.needs)) attrs[`data-${P}-needs`] = at.nm(f.needs);
+        const cls = [c(`${group}-${f.key}`), f.needs ? c("row-sub") : "", f.cls ?? ""].filter(Boolean).join(" ");
+        return ui.row(escapeHtml(at.T(f.key)), hints ? escapeHtml(at.T(`${f.key}Hint`)) : "", fieldControl(f, at), { cls, attrs });
       };
-      return (only ?? FX_ROW_ORDER).map(one).join("");
-    },
-    /**
-     * An image's placement rows (1.9.0), the same in every panel (Wall Murals' Placement, Penumbra's gobo):
-     * Fit, Tile, Scale (X / Y, linked), Offset (X / Y), Rotation, Fill, Opacity. All plain numbers (shares, ×, °).
-     * - name, values, only, text, hints: as rows.fx (PLACEMENT_TEXT's keys: "scale", "scaleHint", "fit_cover", …);
-     * - fits: the Fit choices, in order (default stretch, fit, cover; Murals adds "height"), labels from text("fit_<k>");
-     * - defaults: { scaleX, scaleY, offsetX, offsetY, rotation, fillColor, fillOpacity } (shown as placeholders);
-     * - offsetRange: Offset's arrows' step (0.05).
-     * What each field does to the image stays the module's. Rows have classes <p>-place-<key>; Fill's two rows
-     * <p>-place-fill (dim them with <p>-na while Tile is on: the image covers everything).
-     */
-    placement(name, values = {}, { only = null, text = null, hints = true, fits = ["stretch", "fit", "cover"], defaults = {} } = {}) {
-      const nm = k => (typeof name === "function" ? name(k) : `${name ?? ""}${k}`);
-      const T = k => { const t = text?.(k); return t === undefined || t === null || t === "" ? (PLACEMENT_TEXT[k] ?? k) : t; };
-      const D = { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0, rotation: 0, fillColor: "#000000", fillOpacity: 0, ...defaults };
-      const raw = k => { const v = values?.[k]; return v === null || v === undefined ? "" : v; };
-      const row = (k, control, cls = "") => ui.row(escapeHtml(T(k)), hints ? escapeHtml(T(`${k}Hint`)) : "", control, { cls: `${c(`place-${k}`)}${cls ? ` ${cls}` : ""}` });
-      const colour = (n, v) => (globalThis.customElements?.get?.("color-picker") ? `<color-picker name="${escapeAttr(n)}" value="${escapeAttr(v)}"></color-picker>` : `<input type="color" name="${escapeAttr(n)}" value="${escapeAttr(v)}">`);
-      const build = {
-        fit: () => row("fit", ui.select(nm("fit"), raw("fit") === "" ? fits[0] : raw("fit"), fits.map(f => [f, escapeHtml(T(`fit_${f}`))]))),
-        tile: () => row("tile", ui.select(nm("tile"), tileOf(values?.tile, values?.repeat), TILE_MODES.map(o => [o, escapeHtml(T(`tile_${o}`))]))),
-        scale: () => row("scale", ui.pair(nm("scaleX"), nm("scaleY"), raw("scaleX"), raw("scaleY"), { placeholder: D.scaleX, step: 0.05, link: true, linkHint: T("linkScale") })),
-        offset: () => row("offset", ui.pair(nm("offsetX"), nm("offsetY"), raw("offsetX"), raw("offsetY"), { placeholder: D.offsetX, step: 0.05 })),
-        rotation: () => row("rotation", ui.range(nm("rotation"), raw("rotation"), -180, 180, 1, "°", { placeholder: D.rotation })),
-        fill: () => row("fill", colour(nm("fillColor"), raw("fillColor") || D.fillColor), c("place-fill")),
-        opacity: () => row("opacity", ui.range(nm("fillOpacity"), raw("fillOpacity"), 0, 1, 0.05, "", { placeholder: D.fillOpacity }), c("place-fill"))
-      };
-      return (only ?? ["fit", "tile", "scale", "offset", "rotation", "fill", "opacity"]).map(k => build[k]?.() ?? "").join("");
+      return fields.map(one).join("");
     }
   };
   kit.rows = rows;

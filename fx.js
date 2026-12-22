@@ -70,7 +70,21 @@ export const FX_RANGES = Object.freeze({
   tile: { options: TILE_MODES }
 });
 
-/** English texts for the rows (a module passes its own, localized, to kit.rows.fx). */
+const FX_ROW_ORDER = ["spin", "drift", "driftAngle", "pulse", "pulseSpeed", "pulseShape", "swirl", "swirlRadius", "swirlSpeed", "ripple", "rippleSize", "rippleSpeed", "rippleAngle", "rippleTint", "tile"];
+const FX_NEEDS = { driftAngle: "drift", pulseSpeed: "pulse", pulseShape: "pulse", swirlRadius: "swirl", swirlSpeed: "swirl", rippleSize: "ripple", rippleSpeed: "ripple", rippleAngle: "ripple", rippleTint: "ripple" };
+// Drift slides only while the image tiles.
+const FX_TYPES = { drift: "repeat,mirror", driftAngle: "repeat,mirror" };
+
+/**
+ * The motion's fields as descriptions for kit.rows.fields: one per key, in the order a panel shows them. A module
+ * passes the list as it is, or picks, reorders and changes entries (a shorter list of Tile's options, say).
+ */
+export const FX_FIELDS = Object.freeze(FX_ROW_ORDER.map(key => Object.freeze({
+  key, ...FX_RANGES[key], default: FX_DEFAULTS[key],
+  ...(FX_NEEDS[key] ? { needs: FX_NEEDS[key] } : {}), ...(FX_TYPES[key] ? { types: FX_TYPES[key] } : {})
+})));
+
+/** English words for the fields (a module passes its own, localized, as kit.rows.fields' text). */
 export const FX_TEXT = Object.freeze({
   spin: "Spin", spinHint: "Turns the image about its middle, in degrees a second (negative: the other way).",
   drift: "Drift", driftHint: "Slides the image along, in grid squares a second (negative: the other way; round a lantern, inwards). Only while it tiles.",
