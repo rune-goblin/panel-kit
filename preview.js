@@ -138,6 +138,10 @@ export function createPreview(kit) {
       get root() { return this.impl?.root ?? null; }
       /** Bound to a section that's still on the page. */
       get alive() { return !!this.impl?.root?.isConnected; }
+      get closing() {
+        const states = this.app?.constructor?.RENDER_STATES;
+        return !!states && [states.CLOSING, states.CLOSED].includes(this.app.state);
+      }
       /** Where fields are looked for: the whole sheet (every tab), not only the section. */
       get scope() {
         const r = this.impl?.root;
@@ -189,13 +193,15 @@ export function createPreview(kit) {
         if (type === "input") this._touched.add(el); else this._touched.delete(el);
         return true;
       }
-      /** Fire change on every field set with input since the last commit (once each). */
+      /** Fire change on every field set with input since the last commit (once each); a closing sheet gets none. */
       commit() {
-        clearTimeout(this._commit); this._commit = 0;
         const els = [...this._touched];
-        this._touched.clear();
+        this.forget();
+        if (this.closing) return;
         for (const el of els) if (el.isConnected) el.dispatchEvent(new Event("change", { bubbles: true }));
       }
+      /** Drop the changes still owed. */
+      forget() { clearTimeout(this._commit); this._commit = 0; this._touched.clear(); }
       commitSoon(ms = COMMIT_MS) { clearTimeout(this._commit); this._commit = setTimeout(() => this.commit(), ms); }
       /** Reset (the module's own, with its own confirm). */
       reset() { return this.impl?.reset?.(this); }
@@ -209,9 +215,26 @@ export function createPreview(kit) {
       notify(kind) { for (const fn of [...this.subs]) { try { fn(kind, this); } catch (err) { console.error(`${P} | preview`, err); } } }
     }
 
+    const closeWrapped = new WeakSet();
+    /**
+     * A step still waiting for its change is committed as close() is called. Later is too late: _preClose takes a
+     * placeable sheet's preview away, and Foundry has no hook before it. A sheet closed because its document (or the
+     * scene it's in) was deleted has nothing left to save to.
+     */
+    function commitOnClose(app) {
+      if (typeof app?.close !== "function" || closeWrapped.has(app)) return;
+      closeWrapped.add(app);
+      const close = app.close;
+      app.close = function (options, ...rest) {
+        const ctl = controls.get(app);
+        if (String(options?.renderContext ?? "").startsWith("delete")) ctl?.forget(); else ctl?.commit();
+        return close.call(this, options, ...rest);
+      };
+    }
+
     const controlFor = app => {
       let ctl = controls.get(app);
-      if (!ctl) { ctl = new CardControl(app); controls.set(app, ctl); }
+      if (!ctl) { ctl = new CardControl(app); controls.set(app, ctl); commitOnClose(app); }
       return ctl;
     };
     const activeControl = () => { for (let i = recent.length - 1; i >= 0; i--) if (recent[i].alive) return recent[i]; return null; };

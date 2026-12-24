@@ -1,4 +1,4 @@
-# Panel kit (v2, revision 2.0.0)
+# Panel kit (v2, revision 2.0.1)
 
 The compact config-panel look and behaviour shared by Penumbra (lights, `pn`), Slow Doors (walls, `sd`), Penumbra – Wall Murals (walls, `pwm`) and Heightmaps (regions, `hm`). It came out of Penumbra's light panel, which is now built on it with no visible change.
 
@@ -6,7 +6,7 @@ The compact config-panel look and behaviour shared by Penumbra (lights, `pn`), S
 
 **Installing or updating it in a module: follow `INSTALL.md`** (a checklist per module, safe to run at any time).
 
-- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module lists it in `dependencies` in its `package.json`: `"panel-kit": "github:rune-goblin/panel-kit#2.0.0"`. `npm install` fetches that tag from GitHub into `node_modules/panel-kit/`; there's no npm account or registry.
+- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module lists it in `dependencies` in its `package.json`: `"panel-kit": "github:rune-goblin/panel-kit#2.0.1"`. `npm install` fetches that tag from GitHub into `node_modules/panel-kit/`; there's no npm account or registry.
 - The module imports the kit from `node_modules/panel-kit/` by relative path (Foundry loads modules in the browser, which can't resolve a bare `"panel-kit"`). Its release zip carries `node_modules/panel-kit/`, so users install nothing extra and every module still works on its own.
 - Never edit the kit inside a module. Change it here, tag it, then raise the tag in each module's `package.json`.
 - Nothing is global. Every class, localStorage key and injected style sheet carries the module's own **prefix** (`pn` Penumbra, `sd` Slow Doors, `hm` Heightmaps). Two modules carrying different kit versions therefore never fight. That's why the CSS lives in `kit.js` (`kitCss(prefix)`) and is injected per prefix, instead of a static `.css` file.
@@ -167,7 +167,7 @@ const ctl = pv.bind(app, { root: section, name: k => `flags.${MODULE_ID}.mural.$
 - `begin(ctl, { point })` → a state (e.g. the starting offsets); `drag(ctl, e)`; `end(ctl, { state })`. `e`: `state`; this move `dx`, `dy` (scene units) and `px`, `py` (canvas pixels); since the start `tx`, `ty` (scene units) and `sx`, `sy` (shares of the subject's box); `point` and `start` (the pointer from the box's middle: `x`, `y` scene units, `sx`, `sy` shares; for turning round a centre); `scale`, `inner`, `draw` (the latest draw's result); `near` (6 screen pixels as `px`, `scene`, `x` / `y` shares: how near counts for snapping); `snap` (the Snap switch, Alt held = off), `alt`, `shift`. Return `{ snapText, guides }` to show the snap chip and pass guides to the next draw.
 - `scale(ctl, { dir, factor, snap, source })` (scroll, + / −), `turn(ctl, { dir, by, snap, source })` (Shift + scroll: 15° with Snap, 5° without, 1° with Alt; [ / ]: 1°, Shift 15°), `nudge(ctl, { x, y, shift })` (arrow keys). Leave one out and that gesture does nothing.
 - Helpers: `kit.preview.snapAxis(v, half, rotated, thr, labels)`, `snapTo(v, targets, thr)`, `snapGrid(v, step, thr, origin)` (1.10.0: the nearest multiple of `step`; for shares of an image, `0.25 / Scale` snaps in quarters of what you see), `turn(r, by, snap)`, `scaleStep(s, f, snap)`.
-- **Saving:** during a gesture `ctl.set` fires `input` only; `change` fires once per field when it ends (release; 300 ms after the last scroll or key). A module that saves on change saves once.
+- **Saving:** during a gesture `ctl.set` fires `input` only; `change` fires once per field when it ends (release; 300 ms after the last scroll or key, or at once when the sheet is told to close). A module that saves on change saves once. A sheet that is closing or closed, or whose document was deleted, gets no `change` (2.0.1).
 
 **The controller** (`pv.bind` returns it; one per sheet, kept across re-renders): `field(key)` (the sheet's field, found by name anywhere in the window, another tab too), `value(key)` (`kit.fieldValue`), `num(key, dflt)` (blank: `dflt`, the bind's `defaults[key]`, the placeholder, 0), `values()`, `set(patch)` (keys → `name(key)`), `setRaw(name, value, type)`, `commit()`, `reset()`, `playing`, `changed()` (call it when something outside the fields changes the card: the document saved, a token selected), `subscribe(fn)` (`"values"`, `"bind"`, `"play"`, `"close"`), `doc`, `alive`.
 - `bind(app, impl)`: `root` (the section; the card is found in it; while it's on the page the sheet counts as open), `name(key)`, `defaults`, optional `field`, `value`, `num`, `values`, `reset(ctl)`, `live()` (false: edits outside `root` don't redraw, e.g. while the section's on box is off), `doc`, `scope`.
@@ -270,6 +270,7 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 2.0.1 (2026-12-24): a scroll or key step made just before its sheet closes is kept. The kit fires its `change` as `close()` is called, so a sheet that saves as you edit saves it. The timer used to fire during the close animation, and Foundry threw on a wall window with no preview left. A closing sheet now gets no `change`.
 - 2.0.0 (2026-12-22): the kit holds components and no content. `kit.rows.fields(name, values, fields, opts)` builds rows from descriptions the module passes in. `kit.rows.fx`, `kit.rows.placement`, `kit.rows.order` and `PLACEMENT_TEXT` are gone, and `kit.js` no longer imports `fx.js`. `fx.js` describes its own fields as `FX_FIELDS`. A module on 1.x keeps working at its pinned tag; `INSTALL.md` lists what to change on the way to 2.0.0.
 - 1.11.1 (2026-12-22): a menu closed by a choice drops its document listeners. They stayed, and closed the next menu at the pointer's press, before its click: every second choice was lost.
 - 1.11.0 (2026-12-21): `kit.form`: the row, slider and colour field of Penumbra's Volumetrics tab, in Foundry's `form-group` markup, with their CSS. They stand beside `ui.row` for now; "Open" above lists what is left to reconcile.
