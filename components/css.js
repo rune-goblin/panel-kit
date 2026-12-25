@@ -49,8 +49,9 @@ ${s} .${p}-note.${p}-note-warning { color: var(--color-level-warning, #e0a030); 
 ${foldCss(p)}/* Sub-groups (ui.sub), the legend's on/off box (ui.legend), handed-over parts (handOver). */
 ${s} .${p}-sub { margin-top: 0.15rem; display: flex; flex-direction: column; gap: var(--${p}-row-gap); transition: opacity 120ms; }
 ${s} .${p}-sub[hidden] { display: none !important; }
-${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 4px; font-size: inherit; font-weight: inherit; margin: 6px 0 2px; padding: 0 0 1px; border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
+${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 4px; font-size: inherit; font-weight: inherit; margin: 10px 0 2px; padding: 0 0 1px; border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
 ${s} .${p}-sub-head > .${p}-help { margin-left: 0; }
+${s} > legend + .${p}-sub > .${p}-sub-head { margin-top: 2px; }
 ${s} .${p}-sub-head > .${p}-chev { flex: 0 0 10px; margin: 0; text-align: center; }
 /* What a sub-group holds starts 4px past its title's text: the arrow, its gap and 4px. */
 ${s} .${p}-sub .${p}-label, ${s} .${p}-sub > .${p}-note, ${s} .${p}-sub .${p}-pv-place { padding-left: var(--${p}-sub-row-indent); }
