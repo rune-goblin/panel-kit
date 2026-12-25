@@ -80,6 +80,20 @@ test("a scroll the user didn't make is put back", () => {
   expect(content.scrollTop).toBe(120);
 });
 
+test("the wheel over a slider scrolls the page, on Foundry's own rows too", () => {
+  const foundry = vi.fn(), wheel = el => el.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true }));
+  window.addEventListener("wheel", foundry);
+  form.insertAdjacentHTML("beforeend", '<div class="form-group"><input type="range"></div>');
+  const slider = form.querySelector("input[type=range]");
+  wheel(slider);
+  expect(foundry).toHaveBeenCalledTimes(1);
+  kit.keepScroll(app(), form);
+  expect([wheel(slider), foundry.mock.calls.length]).toEqual([true, 1]);
+  wheel(form);
+  expect(foundry).toHaveBeenCalledTimes(2);
+  window.removeEventListener("wheel", foundry);
+});
+
 test("a held scroll bar keeps its scroll however long the drag, and a scroll after the release is put back", () => {
   const content = win.querySelector(".window-content"), now = vi.spyOn(performance, "now").mockReturnValue(1000);
   const scrollTo = (at, top) => { now.mockReturnValue(at); content.scrollTop = top; content.dispatchEvent(new Event("scroll")); return content.scrollTop; };

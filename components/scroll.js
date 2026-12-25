@@ -2,6 +2,7 @@ import { once } from "./once.js";
 import { elementOf } from "./window.js";
 
 const SCROLL = "__panelKitScroll1";
+const WHEEL = "__panelKitWheel1";
 const USER_MS = 600;   // a scroll this soon after a wheel, key, pointer or touch is the user's
 const USER_EVENTS = ["wheel", "keydown", "pointerdown", "touchstart"];
 const RELEASE_EVENTS = ["pointerup", "pointercancel", "pointermove"];
@@ -21,6 +22,12 @@ function stepOf(el) {
   return `${el.tagName}${name ? `.${name}` : ""}${tab ? `[${tab}]` : ""}`;
 }
 
+/** The wheel over a slider scrolls the page. Foundry listens on the browser window and would step the slider instead. */
+export function wheelScrolls(el) {
+  if (!once(el, WHEEL)) return;
+  el.addEventListener("wheel", ev => { if (ev.target.matches?.('input[type="range"]')) ev.stopPropagation(); }, { passive: true });
+}
+
 /**
  * Keep a sheet's scroll position. Foundry re-renders a sheet on document
  * updates and it jumps to the top. Call on every render (after the module's
@@ -36,6 +43,7 @@ export function keepScroll(app, root) {
   if (app) app[SCROLL] = state;
   win[SCROLL] = state;
   watch(win, state);
+  wheelScrolls(win);
   restore(win, state);
   requestAnimationFrame(() => restore(win, state));
 }

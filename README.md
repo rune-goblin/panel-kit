@@ -176,6 +176,7 @@ kit.keepScroll(app, root);                                           // last, on
 - **A sub-group's title is the size and weight of its rows**, brighter and underlined. The rows line up with its text (`--<p>-sub-row-indent`, 14px, on the labels; the controls keep their column).
 - **Handed over, not hidden:** when the other module hands control back (its box unticked), the rows are right there.
 - **keepScroll** remembers each scroller in the window (by a stable key: its path of tag, first class and `data-tab`) when the *user* scrolls it (a scroll while a pointer is pressed, as on a dragged scroll bar, or within 600 ms of a wheel, key, pointer or touch), puts back any scroll the user didn't make, and restores the positions after each render. One keeper per window, shared by every module (and kit version) working in it, so Slow Doors and Wall Murals in the same wall window don't fight.
+- **The wheel scrolls the page over a slider**, in every section `ui.finish` wires and in the whole of a window `keepScroll` keeps, Foundry's own sliders included. Elsewhere Foundry steps the slider.
 - A pinned top block (`compact.pinTop`) also carries a shadow in the window colour over the scroller's top padding, for a scroller whose padding the kit didn't measure.
 
 ### Game Settings
