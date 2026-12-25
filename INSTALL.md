@@ -9,7 +9,9 @@ For the chat that maintains the module. You've been handed a new kit tag (see `K
 3. Bump `module.json`'s version, add a changelog line ("Panel kit <revision>: …", summarised from the revision list in `README.md`), and make sure `node_modules/panel-kit/` is in the release zip, all of it.
 4. Tell the user which checklist items you had to add, if any.
 
-## To 3.0.0
+## To 2.2.0
+
+This revision moves files and changes calls. A module on an earlier tag works on 2.2.0 once it has every item below.
 
 1. **Paths.** `kit.js` → `components/index.js`. `fx.js` → `lib/motion.js`. `FX_FIELDS` → `components/motion-fields.js`. `kit.preview.snapGrid`, `snapAxis`, `turn` and `scaleStep` → `lib/snap.js`.
 2. **Dependency test.** `lib/` from any layer, `foundry/` from `host/`, `components/` from `ui/`.
