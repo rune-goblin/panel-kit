@@ -2,13 +2,10 @@ import { flatten } from "../lib/paths.js";
 import { hosts } from "./registry.js";
 import { LIVE_SHEET, SHEET_KEY } from "./hosts.js";
 
-/** @import { SheetMethods } from "./hosts.js" */
-
 /** What Foundry's Reset button puts back. */
 const RESET = ["vision", "config.coloration", "config.contrast", "config.attenuation", "config.luminosity", "config.saturation", "config.shadows"];
 
-/** @returns {SheetMethods} */
-const host = () => /** @type {any} */ (hosts())[SHEET_KEY];
+const host = () => hosts()[SHEET_KEY];
 
 /** A light sheet whose edits live in the host's session. A module registers the class it gets. @param {any} Base Foundry's AmbientLightConfig, or a subclass @returns {any} */
 export function liveLightSheet(Base) {

@@ -178,6 +178,8 @@ The one question left that evidence can change: do Svelte components and a build
 - The fix takes kit 4.0.0, and Svelte a later major.
 - Live Wall Points is always on, and Wall Profile's setting for it goes.
 - The contracts in `docs/contracts/`, as revised after the follow-up review.
+- The kit stays bundled. Mark weighed a shared kit module and a host inside Wall Profile, whose own job is heights and vision, and kept one copy per module with one host for the page.
+- The light sheet's link joins `host.d.ts`: two symbols and five methods.
 
 ### For Mark to approve
 - The limits for the Svelte trial: window opening time, drag frame time and bundle size.

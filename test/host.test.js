@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
+import { liveLightSheet } from "../host/light-sheet.js";
 import { contribute, hosts } from "../host/registry.js";
 import { installPage, kitLightSheet, lightDocument, moment, offerCopy, plainLightSheet, section, type, wallDocument, wallSheet } from "./host-page.js";
 
@@ -318,6 +319,13 @@ test("standing down one kind leaves an open window and the other kind live", asy
 });
 
 /* The light window */
+
+test("an older copy's light sheet finds the host's five methods under the contract's symbols", () => {
+  offerCopy();
+  const methods = hosts()[Symbol.for("rune-goblin.panel-sheet.1")];
+  expect(Object.keys(methods).sort()).toEqual(["createPreview", "destroyPreview", "preClose", "previewChanges", "processSubmitData"]);
+  expect(liveLightSheet(class {})[Symbol.for("rune-goblin.panel-live-sheet.1")]).toBe(true);
+});
 
 test("the kit's light sheet is live, and Foundry's own is not and keeps its preview", async () => {
   const { app, field, doc } = await opened([], kitLightSheet(lightDocument()));

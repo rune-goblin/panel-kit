@@ -3,13 +3,13 @@ import { HOST_MINOR } from "./version.js";
 import { wall } from "./wall.js";
 import { fieldNames, OpenWindow, refKey } from "./window.js";
 
-/** @import { Contribution, Hosts, WindowKind } from "./host" */
+/** @import { Contribution, Hosts, SheetMethods, WindowKind } from "./host" */
 /** @import { Adapter } from "./window.js" */
 
-/** The chosen host's answers to the light sheet, whose class may come from another copy of the kit. */
-export const SHEET_KEY = Symbol.for("rune-goblin.panel-sheet.1");
-/** Marks a light sheet class that hands its saving to the host. */
-export const LIVE_SHEET = Symbol.for("rune-goblin.panel-live-sheet.1");
+/** @type {typeof import("./host").SHEET_KEY} */
+export const SHEET_KEY = /** @type {any} */ (Symbol.for("rune-goblin.panel-sheet.1"));
+/** @type {typeof import("./host").LIVE_SHEET} */
+export const LIVE_SHEET = /** @type {any} */ (Symbol.for("rune-goblin.panel-live-sheet.1"));
 
 const ADAPTERS = [wall, light];
 const WALL_SHEET = "foundry.applications.sheets.WallConfig.prototype";
@@ -18,17 +18,7 @@ const WORDS = {
   restore: "The window closed, but its changes could not be undone."
 };
 
-/**
- * The methods of a PlaceableConfig that the host takes part in. `next` is Foundry's own.
- * @typedef {object} SheetMethods
- * @property {(app: any, next: (...args: any[]) => any, data?: object) => Promise<any>} createPreview
- * @property {(app: any, next: (...args: any[]) => any, changes: object) => void} previewChanges
- * @property {(app: any, next: (...args: any[]) => any) => void} destroyPreview
- * @property {(app: any, next: (...args: any[]) => any, event: Event, form: HTMLFormElement, data: Record<string, unknown>, options?: object) => Promise<any>} processSubmitData
- * @property {(app: any, next: (...args: any[]) => any, options?: { submitted?: boolean }) => Promise<void>} preClose
- */
-
-/** Makes this copy's host the page's. @param {{ module: string, words?: Partial<typeof WORDS> }} copy @returns {Hosts & { [SHEET_KEY]: SheetMethods }} */
+/** Makes this copy's host the page's. @param {{ module: string, words?: Partial<typeof WORDS> }} copy @returns {Hosts} */
 export function createHosts({ module, words = {} }) {
   const texts = { ...WORDS, ...words };
   /** @type {Contribution<any>[]} */ const contributions = [];

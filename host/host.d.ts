@@ -103,6 +103,33 @@ export interface Hosts {
    * active neighbour is on a release that saves the window's fields itself and cannot be told to stop.
    */
   standDown(window: WindowKind, reason: string): void;
+  readonly [SHEET_KEY]: SheetMethods;
+}
+
+/** `Symbol.for("rune-goblin.panel-sheet.1")`: the chosen host's answers to a live light sheet. */
+export declare const SHEET_KEY: unique symbol;
+
+/** `Symbol.for("rune-goblin.panel-live-sheet.1")`: a static `true` on a light sheet class that hands its saving to the host. */
+export declare const LIVE_SHEET: unique symbol;
+
+/** Foundry's own method, bound to the sheet. */
+type Next<A extends unknown[], R> = (...args: A) => R;
+
+/**
+ * The methods of Foundry's light sheet that a live sheet hands to the host. The sheet's class comes from the copy of
+ * the kit in the module that registers it, and the host may come from a newer copy, so these stay as they are for the
+ * life of contract 1. `next` is Foundry's own method, and the host decides whether and with what to call it.
+ */
+export interface SheetMethods {
+  createPreview(app: any, next: Next<[data?: object], Promise<any>>, data?: object): Promise<any>;
+  previewChanges(app: any, next: Next<[changes: object], void>, changes: object): void;
+  destroyPreview(app: any, next: Next<[], void>): void;
+  processSubmitData(
+    app: any,
+    next: Next<[event: Event, form: HTMLFormElement, data: Record<string, unknown>, options?: object], Promise<any>>,
+    event: Event, form: HTMLFormElement, data: Record<string, unknown>, options?: object
+  ): Promise<any>;
+  preClose(app: any, next: Next<[options?: object], Promise<void>>, options?: { submitted?: boolean }): Promise<void>;
 }
 
 /**
