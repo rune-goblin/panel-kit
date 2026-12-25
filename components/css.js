@@ -26,7 +26,7 @@ ${s} .${p}-field > input { flex: 1; min-width: 0; height: var(--${p}-ctl-h); pad
 ${s} .${p}-field > file-picker { flex: 1; min-width: 0; }
 ${s} .${p}-slide > .${p}-slider { height: var(--${p}-ctl-h); }
 /* The look, for every module at once: set --panel-kit-<name> on :root; for one module, --<prefix>-<name>. */
-:root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-num-w: var(--panel-kit-num-w, calc(4.2em + 0.4rem + var(--${p}-unit-w))); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-dial-size: var(--panel-kit-dial-size, calc(2 * var(--${p}-ctl-h) + var(--${p}-row-gap) - 4px)); --${p}-row-gap: var(--panel-kit-row-gap, 2px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 1px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-dim: var(--panel-kit-dim, 0.7); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); }
+:root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-num-w: var(--panel-kit-num-w, calc(4.2em + 0.4rem + var(--${p}-unit-w))); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-dial-size: var(--panel-kit-dial-size, calc(2 * var(--${p}-ctl-h) + var(--${p}-row-gap) - 4px)); --${p}-row-gap: var(--panel-kit-row-gap, 2px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 1px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-sub-row-indent: var(--panel-kit-sub-row-indent, 18px); --${p}-dim: var(--panel-kit-dim, 0.7); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); }
 ${s} .${p}-readout { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
 ${s} .${p}-slide > .${p}-end { flex: 0 0 auto; font-size: 0.85em; opacity: 0.7; white-space: nowrap; }
 ${s} .${p}-row[hidden] { display: none; }
@@ -49,10 +49,14 @@ ${s} .${p}-note.${p}-note-warning { color: var(--color-level-warning, #e0a030); 
 ${foldCss(p)}/* Sub-groups (ui.sub), the legend's on/off box (ui.legend), handed-over parts (handOver). */
 ${s} .${p}-sub { margin-top: 0.15rem; display: flex; flex-direction: column; gap: var(--${p}-row-gap); transition: opacity 120ms; }
 ${s} .${p}-sub[hidden] { display: none !important; }
-${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 0.3em; font-size: var(--font-size-12, 12px); font-weight: 600; margin: 0.2rem 0 0; padding: 0 0 1px; border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
+${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 4px; font-size: inherit; font-weight: inherit; margin: 6px 0 2px; padding: 0 0 1px; border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
 ${s} .${p}-sub-head > .${p}-help { margin-left: 0; }
-${s} .${p}-sub .${p}-label { padding-left: var(--${p}-sub-indent); }
-${s} .${p}-sub .${p}-row.${p}-row-sub.${p}-row-sub > .${p}-label { padding-left: calc(2 * var(--${p}-sub-indent)); }
+${s} .${p}-sub-head > .${p}-chev { flex: 0 0 10px; margin: 0; text-align: center; }
+/* What a sub-group holds starts 4px past its title's text: the arrow, its gap and 4px. */
+${s} .${p}-sub .${p}-label, ${s} .${p}-sub > .${p}-note, ${s} .${p}-sub .${p}-pv-place { padding-left: var(--${p}-sub-row-indent); }
+${s} .${p}-sub .${p}-row.${p}-row-sub.${p}-row-sub > .${p}-label { padding-left: calc(var(--${p}-sub-row-indent) + var(--${p}-sub-indent)); }
+${s} .${p}-sub .${p}-pv-side.${p}-pv-side .${p}-label { padding-left: 0; }
+${s} .${p}-sub .${p}-pv-side.${p}-pv-side .${p}-row.${p}-row-sub > .${p}-label { padding-left: var(--${p}-sub-indent); }
 ${s} .${p}-sub-note { margin-left: auto; font-weight: 400; font-size: 0.92em; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 ${s} .${p}-sub.${p}-collapsed > :not(.${p}-sub-head) { display: none !important; }
 ${s}:is(.${p}-off, .${p}-na) .${p}-na, ${s} .${p}-sub.${p}-na .${p}-row.${p}-na, ${s} .${p}-sub.${p}-na .${p}-sub.${p}-na { opacity: 1; }   /* dimmed once, as a whole */
