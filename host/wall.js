@@ -12,6 +12,9 @@ const ends = {
   toUpdate: (changes, document) => ({ c: ENDS.map((name, i) => changes[name] ?? /** @type {any} */ (document)._source.c[i]) })
 };
 
+/** The block that a kit's compact layout keeps in view, whatever its prefix. It outlasts a redraw of the body. */
+const PINNED = '[class$="-pin-top"]';
+
 /** Sections of the releases from before the host. */
 const OLD_SECTIONS = {
   "slow-doors.heights": "fieldset.sd-height",
@@ -31,7 +34,7 @@ export const wall = {
   anchor(root, place, placed) {
     const body = partOf(root, "body");
     if (place === "footer") return firstIn(partOf(root, "footer"));
-    if (place === "head") return firstIn(body);
+    if (place === "head") return firstIn(root.querySelector(PINNED)) ?? firstIn(body);
     const after = place === "end" ? null : fieldsetWith(root, place === "heights" ? "door" : "animation.duration");
     return after ? { after } : lastIn(body, placed);
   },

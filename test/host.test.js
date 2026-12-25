@@ -358,3 +358,19 @@ test.each([["live", () => {}], ["not live", () => { page.game.user.isGM = false;
   await app.close();
   expect(() => app._previewChanges({ door: 1 })).not.toThrow();
 });
+
+test("leaves a head section in the block that a kit pins at the top, with its focus", async () => {
+  offerCopy("a");
+  hosts().contribute(section("a", "name", { keys: ["name"], place: "head" }));
+  const app = wallSheet(wallDocument());
+  await app.render();
+  await moment();
+  const name = app.element.querySelector('[data-panel-section="a.name"]'), pinned = Object.assign(document.createElement("div"), { className: "sd-pin-top", innerHTML: "<fieldset></fieldset>" });
+  app.element.prepend(pinned);
+  pinned.prepend(name);
+  name.querySelector('[type="number"]').focus();
+  await app.render(["body"]);
+  await moment();
+  expect(pinned.firstElementChild).toBe(name);
+  expect(document.activeElement).toBe(name.querySelector('[type="number"]'));
+});
