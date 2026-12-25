@@ -168,7 +168,7 @@ kit.keepScroll(app, root);                                           // last, on
 ```
 
 - **The legend's box is a named field.** Foundry's sheets submit every named field, so give it the *effective* value (the item's own setting, else the world default): a wrong default shown there gets saved.
-- **A sub-group that doesn't apply is dimmed once** (`<p>-na` on the sub-group; rows inside it aren't dimmed again). Its title stays a little brighter than its rows (0.75 against 0.4), and so do sub-group titles in a section whose on/off box is off, so the titles still read at a glance.
+- **A sub-group that doesn't apply is dimmed once** (`<p>-na` on the sub-group; rows inside it aren't dimmed again). Its title stays a little brighter than its rows (titles at 0.75 of a brighter colour, rows at 0.7), and so do sub-group titles in a section whose on/off box is off, so the titles still read at a glance.
 - **Another module's kit section** (a `<x>-section` with its `data-<x>-key`, any prefix or kit version) is left alone by `compact.makeDialogCollapsibles`: it collapses itself.
 - **Sub-group titles are indented** (`--<p>-sub-indent`, 0.9em; the line under them stays full width).
 - **Handed over, not hidden:** when the other module hands control back (its box unticked), the rows are right there.
