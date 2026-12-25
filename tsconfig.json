@@ -10,5 +10,5 @@
     "moduleResolution": "Bundler",
     "types": []
   },
-  "include": ["lib/schema.d.ts", "lib/settings.js", "lib/paths.js", "session", "host"]
+  "include": ["foundry/globals.d.ts", "lib/schema.d.ts", "lib/settings.js", "lib/paths.js", "session", "host"]
 }
