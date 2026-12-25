@@ -3,6 +3,7 @@ import { createCollapse } from "./collapse.js";
 import { createWeighted } from "./weighted.js";
 import { createValues } from "./values.js";
 import { createWiring } from "./wiring.js";
+import { createLabels } from "./labels.js";
 import { createFollow } from "./follow.js";
 import { createSheet } from "./sheet.js";
 import { createSettings } from "./settings.js";
@@ -22,23 +23,35 @@ export { KIT_REVISION, KIT_VERSION } from "./version.js";
  * - prefix: the module's class prefix ("pn", "sd", "hm").
  * - storeKey: localStorage key for remembered collapse state.
  * - collapsedByDefault: keys matching start closed (default: none).
- * - headerSelector: core headings that collapse what follows them.
  * - i18n: { menuError, menuHint, menuLabels } for the menu, defaultChoice: word => the first choice of a select with a
  *   default ("Default (Stretch)"); all localized.
  * - tooltipDelay: ms before a (?) icon's tooltip shows (Foundry's own is 500).
  */
-export function createKit({ prefix = "pk", storeKey, collapsedByDefault = /^$/, headerSelector = "h2, h3, h4", i18n = {}, tooltipDelay = 150 } = {}) {
-  const k = { P: prefix, c: name => `${prefix}-${name}`, storeKey, collapsedByDefault, headerSelector, i18n, tooltipDelay };
-  // Each part reads what the parts before it made.
-  for (const create of [createCollapse, createWeighted, createValues, createWiring, createFollow, createSheet, createSettings, createUi, createMenu, createInstall, createRows]) Object.assign(k, create(k));
-  const kit = {
-    version: KIT_VERSION, prefix, cls: k.c, installStyles: k.installStyles,
-    ui: k.ui, rows: k.rows, compact: k.compact, menu: k.menu, settings: k.settings,
+export function createKit({ prefix: P = "pk", storeKey, collapsedByDefault = /^$/, i18n = {}, tooltipDelay = 150 } = {}) {
+  const c = name => `${P}-${name}`;
+  const { refit, helpIcon, helpOf, addHelp, isCollapsed, makeCollapsible } = createCollapse({ P, c, storeKey, collapsedByDefault });
+  const { weighted, weightedOf, wireWeighted, weightedMarkup } = createWeighted({ P, c });
+  const { fieldValue, showValue, setFieldValue, syncSlider, syncSwatch, kindOf, valueInForce } = createValues({ P, c, weightedOf });
+  const { linkSliders, wireLinks, wireSteps, wireSwatches } = createWiring({ P, c, syncSlider, syncSwatch });
+  const { nameControls, matchLabelColour } = createLabels({ P, c });
+  const { dim, wireNeeds, followSelect, handOver } = createFollow({ P, c, valueInForce });
+  const { compact, footerSwitch } = createSheet({ P, c, addHelp, isCollapsed, makeCollapsible });
+  const { settings } = createSettings({ c, addHelp });
+  const { ui } = createUi({
+    P, c, helpIcon, makeCollapsible, weightedMarkup,
+    wireControls: section => { for (const wire of [linkSliders, wireWeighted, wireSwatches, wireLinks, wireSteps, nameControls]) wire(section); },
+    wireWindow: (win, section) => { wireNeeds(win, section); matchLabelColour(win, section); }
+  });
+  const { menu } = createMenu({ P, c, i18n, setFieldValue, kindOf });
+  const { installStyles } = createInstall({ P, c, tooltipDelay });
+  const { rows } = createRows({ c, ui, defaultChoice: i18n.defaultChoice });
+  const preview = createPreview({ P, c, installStyles, ui, menu, dim, fieldValue, showValue });
+  return {
+    version: KIT_VERSION, prefix: P, cls: c, installStyles,
+    ui, rows, compact, menu, settings,
     escapeAttr, escapeHtml, raw,
-    helpIcon: k.helpIcon, helpOf: k.helpOf, addHelp: k.addHelp, makeCollapsible: k.makeCollapsible, refit: k.refit, keepScroll,
-    weighted: k.weighted, weightedOf: k.weightedOf, fieldValue: k.fieldValue, valueInForce: k.valueInForce, showValue: k.showValue, setFieldValue: k.setFieldValue,
-    dim: k.dim, followSelect: k.followSelect, handOver: k.handOver, footerSwitch: k.footerSwitch
+    helpIcon, helpOf, addHelp, makeCollapsible, refit, keepScroll,
+    weighted, weightedOf, fieldValue, valueInForce, showValue, setFieldValue,
+    dim, followSelect, handOver, footerSwitch, preview
   };
-  kit.preview = createPreview(kit);
-  return kit;
 }

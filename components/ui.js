@@ -1,12 +1,17 @@
 import { blank, isNum } from "../lib/numbers.js";
+import { once } from "./once.js";
+import { sliderPlace } from "./resting.js";
 import { attrsOf, escapeAttr, words } from "./text.js";
+import { elementOf } from "./window.js";
+
+const isWeighted = ({ curve, zeroAt, end, snap, scale }) => !!(curve || end || snap) || zeroAt !== undefined || (isNum(scale) && Number(scale) !== 1);
 
 /**
  * The builders. Labels, hints, units, options and notes are words, and are escaped (kit.raw(html) lets markup through);
  * `control`, `rows` and `body` are markup that other builders made.
+ * wireControls(section) and wireWindow(window, section) are what ui.finish wires beyond folding.
  */
-export function createUi(k) {
-  const { P, c, helpIcon, makeCollapsible, linkSliders, weightedMarkup, wireWeighted, wireLinks, wireSteps, wireNeeds, wireSwatches, nameControls, matchLabelColour } = k;
+export function createUi({ P, c, helpIcon, makeCollapsible, weightedMarkup, wireControls, wireWindow }) {
   const data = (key, v) => ({ [`data-${P}-${key}`]: blank(v) ? null : v });
   const classes = (...names) => names.filter(Boolean).join(" ");
   const hasElement = tag => !!globalThis.customElements?.get?.(tag);
@@ -66,18 +71,18 @@ export function createUi(k) {
       </div>`;
     },
     /**
-     * Two number boxes on one row, each its own field; blank is the default (its placeholder). link: a button that,
+     * Two number boxes on one row, each its own field ([name, value]); blank is the default (its placeholder). link: a button that,
      * while pressed, makes typing in one set the other to the same size, each keeping its sign. It starts pressed when
      * both are equal.
      */
-    pair(nameX, nameY, valueX, valueY, { placeholder = "", min, max, step = 0.05, link = false, linkHint = "", labels = ["X", "Y"] } = {}) {
+    pair([nameX, valueX], [nameY, valueY], { placeholder = "", min, max, step = 0.05, link = false, linkHint = "", labels = ["X", "Y"] } = {}) {
       const box = (name, v, l) => `<span class="${c("axis")}">${words(l)}</span><input type="number"${attrsOf({ name, value: v ?? "", step: "any", ...data("min", min), ...data("max", max), ...data("step", step), placeholder })}>`;
       const inForce = v => String(blank(v) ? placeholder : v);
       const btn = link ? `<button type="button"${attrsOf({ class: c("link"), ...data("link", `${nameX}|${nameY}`), "aria-pressed": String(inForce(valueX) === inForce(valueY)), "data-tooltip": linkHint ? words(linkHint) : null, "aria-label": linkHint || null })}><i class="fa-solid fa-link"></i></button>` : "";
       return `<div class="${c("pair")}">${box(nameX, valueX, labels[0])}${box(nameY, valueY, labels[1])}${btn}</div>`;
     },
     /**
-     * A slider and a number box. The box carries the field's name; blank is the default, shown as its placeholder.
+     * A slider and a number box: { min, max, step, unit } and any of the options below. The box carries the field's name; blank is the default, shown as its placeholder.
      * - A value past min or max goes back to it. free: true leaves it, and the slider pins at its end.
      * - ends: [left, right] words either side of the slider.
      * - rest: the slider's place while the box is blank and the placeholder isn't a number ("Auto").
@@ -85,15 +90,15 @@ export function createUi(k) {
      * - scale: the box shows the value × scale and the field keeps the value (0–1 shown as 0–100 %). min, max, step,
      *   placeholder and rest are as shown; `value` is the field's.
      */
-    range(name, value, min, max, step, unit = "", { placeholder, ends, rest, curve, zeroAt, end, snap, scale, free = false } = {}) {
-      if (curve || zeroAt !== undefined || end || snap || (isNum(scale) && Number(scale) !== 1)) {
-        return weightedMarkup(name, value, { min, max, step, units: unit, placeholder, rest, curve, zeroAt, end, snap, scale, free });
-      }
-      const slideTo = !blank(value) ? value : isNum(rest) ? rest : isNum(placeholder) ? placeholder : min;
+    range(name, value, opts) {
+      const { min, max, step, unit = "", placeholder, ends, rest, free = false } = opts;
+      if (isWeighted(opts)) return weightedMarkup(name, value, opts);
+      const slideTo = sliderPlace({ value, rest, placeholder }) ?? min;
+      const limits = free ? {} : { ...data("min", min), ...data("max", max) };
       const word = i => (ends ? `<span class="${c("end")}">${words(ends[i])}</span>` : "");
       return `<div class="${classes(c("slide"), ends && c("ends"))}">
         ${word(0)}<input type="range"${attrsOf({ class: c("slider"), tabindex: -1, min, max, step, value: slideTo, ...data("for", name), ...data("rest", isNum(rest) ? rest : null) })}>${word(1)}
-        <input type="number"${attrsOf({ class: c("slide-num"), name, value: value ?? "", step: "any", ...data("step", step), ...(free ? {} : { ...data("min", min), ...data("max", max) }), placeholder })}>
+        <input type="number"${attrsOf({ class: c("slide-num"), name, value: value ?? "", step: "any", ...data("step", step), ...limits, placeholder })}>
         <span class="${c("unit")}">${words(unit)}</span>
       </div>`;
     },
@@ -122,30 +127,27 @@ export function createUi(k) {
 
     /** Wires a section once it is built, and again whenever it is built anew: folding, sliders, links, dimming, labels. */
     finish(app, section) {
-      const legend = section.querySelector(":scope > legend");
-      const key = section.dataset[`${P}Key`];
-      if (legend && key) makeCollapsible(app, legend, () => [section], key);
-      for (const sub of section.querySelectorAll(`.${c("sub")}`)) {
-        const head = sub.querySelector(`:scope > .${c("sub-head")}`), subKey = sub.dataset[`${P}Key`];
-        if (head && subKey) makeCollapsible(app, head, () => [sub], subKey);
-      }
-      const toggle = legend?.querySelector(`:scope > .${c("legend-toggle")}`);
-      if (toggle && !toggle[`_${P}Toggle`]) {
-        toggle[`_${P}Toggle`] = true;
-        const sync = () => section.classList.toggle(c("off"), !toggle.checked);
-        toggle.addEventListener("change", sync);
-        sync();
-      }
-      linkSliders(section);
-      wireWeighted(section);
-      wireSwatches(section);
-      wireLinks(section);
-      wireSteps(section);
-      nameControls(section);
-      wireNeeds(app?.element ?? section, section);
-      matchLabelColour(app?.element ?? section, section);
+      foldAll(app, section);
+      wireToggle(section);
+      wireControls(section);
+      wireWindow(elementOf(app) ?? section, section);
     }
   };
+
+  function foldAll(app, section) {
+    const parts = [[section, ":scope > legend"], ...[...section.querySelectorAll(`.${c("sub")}`)].map(sub => [sub, `:scope > .${c("sub-head")}`])];
+    for (const [box, title] of parts) {
+      const head = box.querySelector(title), key = box.dataset[`${P}Key`];
+      if (head && key) makeCollapsible(app, head, () => [box], key);
+    }
+  }
+  function wireToggle(section) {
+    const toggle = section.querySelector(`:scope > legend > .${c("legend-toggle")}`);
+    if (!toggle || !once(toggle, `_${P}Toggle`)) return;
+    const sync = () => section.classList.toggle(c("off"), !toggle.checked);
+    toggle.addEventListener("change", sync);
+    sync();
+  }
 
   return { ui };
 }

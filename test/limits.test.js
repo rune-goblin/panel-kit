@@ -9,8 +9,8 @@ const typed = (control, value) => {
 };
 const builders = {
   "a number box": opts => kit.ui.number("a", 5, { min: 0, max: 10, ...opts }),
-  "a slider": opts => kit.ui.range("a", 5, 0, 10, 1, "", opts),
-  "a weighted slider": opts => kit.ui.range("a", 5, 0, 10, 1, "", { curve: { mid: 2 }, ...opts })
+  "a slider": opts => kit.ui.range("a", 5, { min: 0, max: 10, step: 1, ...opts }),
+  "a weighted slider": opts => kit.ui.range("a", 5, { min: 0, max: 10, step: 1, curve: { mid: 2 }, ...opts })
 };
 
 for (const [name, build] of Object.entries(builders)) {
@@ -24,11 +24,11 @@ test("free leaves a value past the slider's ends", () => {
 });
 
 test("limits are in shown units on a scaled slider", () => {
-  expect(typed(kit.ui.range("a", 0.5, 0, 100, 1, "%", { scale: 100 }), "250")).toBe("1");
+  expect(typed(kit.ui.range("a", 0.5, { min: 0, max: 100, step: 1, unit: "%", scale: 100 }), "250")).toBe("1");
 });
 
 test("the none end stays reachable outside the limits", () => {
-  expect(typed(kit.ui.range("a", 5, 1, 10, 1, "", { end: { at: "max", value: 0, label: "Infinite" } }), "none")).toBe("0");
+  expect(typed(kit.ui.range("a", 5, { min: 1, max: 10, step: 1, end: { at: "max", value: 0, label: "Infinite" } }), "none")).toBe("0");
 });
 
 test("a value set on a weighted slider's field from code is held to the limits", () => {
@@ -38,6 +38,6 @@ test("a value set on a weighted slider's field from code is held to the limits",
 });
 
 test("a stored value past the limits is left alone until it is edited", () => {
-  const section = drawSection(openSheet(), kit.ui.row("A", "", kit.ui.range("a", 50, 0, 10, 1, "", { curve: { mid: 2 } })));
+  const section = drawSection(openSheet(), kit.ui.row("A", "", kit.ui.range("a", 50, { min: 0, max: 10, step: 1, curve: { mid: 2 } })));
   expect(field(section, "a").value).toBe("50");
 });

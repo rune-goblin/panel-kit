@@ -35,7 +35,7 @@ const fields = ui.section("gallery:fields", "Field descriptions", ui.grid(kit.ro
 const parts = ui.section("gallery:parts", "Section parts", [
   ui.note("A note under the legend."), ui.note("A warning.", { tone: "warning", icon: "fa-solid fa-triangle-exclamation" }),
   ui.sub("gallery:sub", "Sub-group", ui.row("Name", "ui.text", ui.text("name", "", { placeholder: "Unnamed" })) + ui.row("Seed", "ui.number with a button", ui.number("seed", 1, { min: 0, step: 1, after: ui.button("", { icon: "fa-solid fa-dice", hint: "Reroll" }) })), { hint: "ui.sub", note: "a note" }),
-  ui.sub("gallery:na", "Dimmed sub-group", ui.row("Blend", "ends", ui.range("blend", 0.5, 0, 1, 0.1, "", { ends: ["Soft", "Hard"] })), { cls: "dimmed" }),
+  ui.sub("gallery:na", "Dimmed sub-group", ui.row("Blend", "ends", ui.range("blend", 0.5, { min: 0, max: 1, step: 0.1, ends: ["Soft", "Hard"] })), { cls: "dimmed" }),
   ui.actions(ui.button("Reset", { icon: "fa-solid fa-rotate-left" }), ui.button("Save", { icon: "fa-solid fa-floppy-disk", hint: "ui.actions" }))
 ].join(""), { icon: "fa-solid fa-shapes", toggle: { name: "enabled", checked: true, hint: "The legend's switch" } });
 

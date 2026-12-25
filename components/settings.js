@@ -1,7 +1,19 @@
-import { escapeHtml } from "./text.js";
+import { escapeHtml, oneLine, titleOf } from "./text.js";
 
-export function createSettings(k) {
-  const { c, addHelp } = k;
+/** A description's first sentence (the whole of it when it has just one). */
+const firstSentence = text => /^(.+?[.!?])(?=\s+\S)/.exec(text)?.[1] ?? text;
+
+/** The words at a setting's name key with `.Short` for `.Name`, when that key exists. */
+function shortTwin(id) {
+  const { i18n, settings } = globalThis.game ?? {};
+  const name = settings?.settings.get(id)?.name;
+  if (typeof name !== "string" || !name.endsWith(".Name")) return "";
+  const key = name.replace(/\.Name$/, ".Short");
+  return i18n.has(key, false) ? i18n.localize(key) : "";
+}
+
+export function createSettings({ c, addHelp }) {
+
   /**
    * Foundry's Game Settings window is shared by every module: the kit touches
    * only this module's rows (their fields named `<module>.<key>`), never the
@@ -19,66 +31,64 @@ export function createSettings(k) {
    * Call it in the module's renderSettingsConfig hook (safe on every render).
    * skip(id, row): leave a row as Foundry has it. Returns the rows.
    */
-  const settings = {
-    compact(root, { module, short = "auto", skip = null } = {}) {
-      if (!root?.querySelectorAll || !module) return [];
-      const rows = new Set();
-      for (const el of root.querySelectorAll(`[name^="${module}."], [data-setting-id^="${module}."]`)) {
-        const row = el.matches?.(".form-group") ? el : el.closest(".form-group");
-        if (row && root.contains(row)) rows.add(row);
-      }
-      for (const row of rows) {
-        const id = row.dataset.settingId ?? row.querySelector(`[name^="${module}."]`)?.getAttribute("name") ?? "";
-        if (skip?.(id, row)) { rows.delete(row); continue; }
-        row.classList.add(c("setting"));
-        const label = row.querySelector(":scope > label");
-        const hint = row.querySelector(":scope > p.hint, :scope > .form-fields + p.hint, p.hint");
-        if (!label || row.querySelector(`:scope > .${c("setting-short")}`) || hint?.classList.contains(c("hint-tip"))) continue;
-        const full = hint?.innerHTML.trim() ?? "";
-        const fullText = (hint?.textContent ?? "").replace(/\s+/g, " ").trim();
-        const text = (shortFor(module, id, row, short) || firstSentence(fullText)).trim();
-        if (hint) hint.classList.add(c("hint-tip"));
-        if (full && text !== fullText) addHelp(label, full);
-        if (!text) continue;
-        // One line under the title, in the description's own look (it is a hint too).
-        const line = document.createElement("p");
-        line.className = `hint ${c("setting-short")}`;
-        line.textContent = text;
-        row.append(line);   // a direct child of the row, wherever Foundry put its hint; the grid places it
-        // Cut short by the window's width: the (?) gets the rest.
-        const check = () => {
-          if (!line.isConnected || label.querySelector(`:scope > .${c("help")}`)) return;
-          if (line.scrollWidth > line.clientWidth + 1) addHelp(label, full || escapeHtml(text));
-        };
-        check();
-        globalThis.requestAnimationFrame?.(check);
-      }
-      // A page holding only this module's rows (its own category): rows closer together.
-      for (const parent of new Set([...rows].map(r => r.parentElement).filter(Boolean))) {
-        const groups = [...parent.querySelectorAll(":scope > .form-group")];
-        parent.classList.toggle(c("settings-page"), groups.length > 0 && groups.every(g => rows.has(g)));
-      }
-      return [...rows];
+  function compact(root, { module, short = "auto", skip = null } = {}) {
+    if (!root || !module) return [];
+    const rows = rowsOf(root, module).filter(([row, id]) => !skip?.(id, row));
+    for (const [row, id] of rows) {
+      row.classList.add(c("setting"));
+      describe(row, () => shortFor(module, id, row, short));
     }
-  };
-  /** A description's first sentence (the whole of it when it has just one). */
-  function firstSentence(t) {
-    const m = /^(.+?[.!?])(?=\s+\S)/.exec(t);
-    return m ? m[1] : t;
-  }
-  /** A setting's short description: `short` (map or function), else its name key's `.Short` twin. */
-  function shortFor(module, id, row, short) {
-    const key = id.startsWith(`${module}.`) ? id.slice(module.length + 1) : id;
-    if (typeof short === "function") return short(id, row) || "";
-    if (short && typeof short === "object") return short[id] ?? short[key] ?? "";
-    if (short !== "auto") return "";
-    const i18n = globalThis.game?.i18n;
-    const name = globalThis.game?.settings?.settings?.get?.(id)?.name;
-    if (!i18n || typeof name !== "string" || !name.endsWith(".Name")) return "";
-    const k = `${name.slice(0, -5)}.Short`;
-    const has = typeof i18n.has === "function" ? i18n.has(k, false) : i18n.localize(k) !== k;
-    return has ? i18n.localize(k) : "";
+    const done = rows.map(([row]) => row);
+    markOwnPages(done);
+    return done;
   }
 
-  return { settings };
+  /** [row, setting id] for each of the module's settings. */
+  function rowsOf(root, module) {
+    const rows = new Map();
+    for (const el of root.querySelectorAll(`[name^="${module}."], [data-setting-id^="${module}."]`)) {
+      const row = el.closest(".form-group");
+      if (row && root.contains(row) && !rows.has(row)) rows.set(row, row.dataset.settingId ?? row.querySelector(`[name^="${module}."]`)?.getAttribute("name") ?? "");
+    }
+    return [...rows];
+  }
+
+  function describe(row, shortText) {
+    const label = row.querySelector(":scope > label"), hint = row.querySelector("p.hint");
+    const done = row.querySelector(`:scope > .${c("setting-short")}`) || hint?.classList.contains(c("hint-tip"));
+    if (!label || done) return;
+    const full = titleOf(hint), text = oneLine(shortText()) || firstSentence(full);
+    hint?.classList.add(c("hint-tip"));
+    if (full && text !== full) addHelp(label, hint.innerHTML.trim());
+    if (text) addLine(row, label, { text, full: hint?.innerHTML.trim() || escapeHtml(text) });
+  }
+
+  /** One line under the title, in the description's own look. Where the window cuts it short, the (?) gets the rest. */
+  function addLine(row, label, { text, full }) {
+    const line = Object.assign(document.createElement("p"), { className: `hint ${c("setting-short")}`, textContent: text });
+    row.append(line);   // a direct child of the row, wherever Foundry put its hint; the grid places it
+    const check = () => {
+      if (!line.isConnected || label.querySelector(`:scope > .${c("help")}`)) return;
+      if (line.scrollWidth > line.clientWidth + 1) addHelp(label, full);
+    };
+    check();
+    requestAnimationFrame(check);
+  }
+
+  /** A setting's short description: `short` (map or function), else its name key's `.Short` twin. */
+  function shortFor(module, id, row, short) {
+    if (typeof short === "function") return short(id, row);
+    if (short === "auto") return shortTwin(id);
+    return short?.[id] ?? short?.[id.replace(`${module}.`, "")];
+  }
+
+  /** A page holding only this module's rows (its own category): rows closer together. */
+  function markOwnPages(rows) {
+    for (const page of new Set(rows.map(row => row.parentElement))) {
+      const groups = [...page.querySelectorAll(":scope > .form-group")];
+      page.classList.toggle(c("settings-page"), groups.length > 0 && groups.every(group => rows.includes(group)));
+    }
+  }
+
+  return { settings: { compact } };
 }

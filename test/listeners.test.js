@@ -38,7 +38,7 @@ test("two sections in one window each keep their listeners", () => {
   app.form.innerHTML = ["one", "two"].map(id =>
     `<fieldset class="pk-section" data-pk-key="${id}">${kit.rows.fields(`${id}.`, {}, FIELDS)}</fieldset>`).join("");
   const sections = [...app.form.children];
-  for (const section of sections) kit.ui.finish(app, app.form, section);
+  for (const section of sections) kit.ui.finish(app, section);
   for (const [i, id] of ["one", "two"].entries()) {
     type(field(sections[i], `${id}.swirl`), "3");
     expect(field(sections[i], `${id}.speed`).closest(".pk-row").classList.contains("pk-na")).toBe(false);

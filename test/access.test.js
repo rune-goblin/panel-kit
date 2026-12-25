@@ -9,8 +9,8 @@ afterEach(() => kit.menu.close());
 
 test("every control has a name, and its hint describes it", () => {
   const section = drawSection(openSheet(), [
-    ui.row("Range", "Hint", ui.range("a", 1, 0, 2, 1)), ui.row("Curve", "Hint", ui.range("b", 1, 0, 9, 1, "", { curve: { mid: 2 } })),
-    ui.row("Scale", "", ui.pair("x", "y", 1, 1)), ui.row("Tint", "", ui.colour("c", "")), ui.row("On", "", ui.checkbox("d", true)), ui.row("Pick", "", ui.select("e", "", [["", "None"]]))
+    ui.row("Range", "Hint", ui.range("a", 1, { min: 0, max: 2, step: 1 })), ui.row("Curve", "Hint", ui.range("b", 1, { min: 0, max: 9, step: 1, curve: { mid: 2 } })),
+    ui.row("Scale", "", ui.pair(["x", 1], ["y", 1])), ui.row("Tint", "", ui.colour("c", "")), ui.row("On", "", ui.checkbox("d", true)), ui.row("Pick", "", ui.select("e", "", [["", "None"]]))
   ].join(""));
   const controls = [...section.querySelectorAll('input:not([hidden]), select')];
   expect(controls.filter(el => !el.labels?.length && !el.getAttribute("aria-label")).map(el => el.outerHTML)).toEqual([]);
@@ -36,7 +36,7 @@ test("Enter and Space fold a section from its arrow", () => {
 });
 
 test("a weighted slider says its value", () => {
-  const section = drawSection(openSheet(), ui.row("A", "", ui.range("a", 0.4, 0, 100, 1, "%", { scale: 100 })));
+  const section = drawSection(openSheet(), ui.row("A", "", ui.range("a", 0.4, { min: 0, max: 100, step: 1, unit: "%", scale: 100 })));
   expect(section.querySelector(".pk-wslider").getAttribute("aria-valuetext")).toBe("40 %");
 });
 

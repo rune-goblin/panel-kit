@@ -9,8 +9,8 @@ test("every builder escapes its words", () => {
   const html = [
     ui.legend(NASTY, { hint: NASTY, toggle: { name: NASTY, hint: NASTY } }), ui.sub("k", NASTY, "", { hint: NASTY, note: NASTY }),
     ui.row(NASTY, NASTY, ui.select(NASTY, NASTY, [[NASTY, NASTY]])), ui.number(NASTY, NASTY, { unit: NASTY, placeholder: NASTY }),
-    ui.pair(NASTY, NASTY, "", "", { link: true, linkHint: NASTY, labels: [NASTY, NASTY] }), ui.range(NASTY, 1, 0, 2, 1, NASTY, { ends: [NASTY, NASTY] }),
-    ui.range(NASTY, 1, 0, 2, 1, NASTY, { curve: { mid: 0.5 } }), ui.colour(NASTY, NASTY), ui.file(NASTY, NASTY), ui.text(NASTY, NASTY),
+    ui.pair([NASTY, ""], [NASTY, ""], { link: true, linkHint: NASTY, labels: [NASTY, NASTY] }), ui.range(NASTY, 1, { min: 0, max: 2, step: 1, unit: NASTY, ends: [NASTY, NASTY] }),
+    ui.range(NASTY, 1, { min: 0, max: 2, step: 1, unit: NASTY, curve: { mid: 0.5 } }), ui.colour(NASTY, NASTY), ui.file(NASTY, NASTY), ui.text(NASTY, NASTY),
     ui.checkbox(NASTY, true), ui.button(NASTY, { hint: NASTY, icon: NASTY }), ui.note(NASTY, { icon: NASTY })
   ].join("");
   expect(drawn(html).querySelectorAll("b")).toHaveLength(0);

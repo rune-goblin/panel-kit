@@ -1,7 +1,6 @@
 import { escapeAttr, titleOf, words } from "./text.js";
 
-export function createCollapse(k) {
-  const { P, c, storeKey, collapsedByDefault } = k;
+export function createCollapse({ P, c, storeKey, collapsedByDefault }) {
   const HELP = `<i class="fa-regular fa-circle-question ${c("help")}"></i>`;
 
   /* ---------- remembered collapse state (per client) ---------- */
@@ -73,5 +72,5 @@ export function createCollapse(k) {
     return apply;
   }
 
-  return { refit, helpIcon, helpOf, addHelp, addChevron, isCollapsed, saveCollapsed, makeCollapsible };
+  return { refit, helpIcon, helpOf, addHelp, isCollapsed, makeCollapsible };
 }

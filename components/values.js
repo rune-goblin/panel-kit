@@ -1,7 +1,43 @@
 import { blank, isNum } from "../lib/numbers.js";
+import { EDITS, fire } from "./events.js";
+import { sliderPlace } from "./resting.js";
+import { isHex } from "./text.js";
 
-export function createValues(k) {
-  const { P, c, weightedOf } = k;
+const NUMBER_TYPES = ["number", "range"];
+const textIn = v => { const t = String(v ?? "").trim(); return t === "" ? null : t; };
+const numberIn = v => (isNum(v) ? Number(v) : null);
+const isMultiple = el => el.tagName === "SELECT" && el.multiple;
+const isNumeric = el => NUMBER_TYPES.includes(el.type) || el.tagName === "RANGE-PICKER";
+
+function kindOf(el) {
+  if (el.type === "checkbox") return "boolean";
+  if (el.tagName === "SELECT") return "choice";
+  return isNumeric(el) ? "number" : "text";
+}
+
+/** Foundry's pickers copy a value to their own inputs only when the user changes it. */
+const PICKERS = {
+  "RANGE-PICKER"(el, text) { for (const input of el.querySelectorAll("input")) input.value = text; },
+  "COLOR-PICKER"(el, text) {
+    const box = el.querySelector('input[type="text"]'), swatch = el.querySelector('input[type="color"]');
+    if (box) box.value = text;
+    const shown = text || box?.placeholder;
+    if (swatch && isHex(shown)) swatch.value = shown;
+  }
+};
+
+function showChoices(select, values) {
+  const chosen = new Set([values ?? []].flat().map(String));
+  for (const option of select.options) option.selected = chosen.has(option.value);
+}
+
+function showText(el, v) {
+  const text = blank(v) ? "" : String(v);
+  try { el.value = text; } catch { /* read-only element */ }
+  PICKERS[el.tagName]?.(el, text);
+}
+
+export function createValues({ P, c, weightedOf }) {
   /**
    * A field's value for saving, typed: checkbox → true / false; a multiple
    * select → its values; select → its value (empty: null); text, a
@@ -12,58 +48,51 @@ export function createValues(k) {
    */
   function fieldValue(el) {
     if (!el) return undefined;
-    const tag = el.tagName;
     if (el.type === "checkbox") return !!el.checked;
-    if (tag === "SELECT" && el.multiple) return [...el.selectedOptions].map(o => o.value);
-    const raw = el.value;
-    if (Array.isArray(raw)) return raw;
-    if (raw instanceof Set) return [...raw];
-    const text = () => { const t = String(raw ?? "").trim(); return t === "" ? null : t; };
-    if (tag === "SELECT") return raw === "" ? null : raw;
-    if (tag === "FILE-PICKER" || tag === "COLOR-PICKER" || tag === "TEXTAREA" || el.type === "text" || el.type === "color" || el.matches?.(`[data-${P}-text]`)) return text();
-    if (el.type === "number" || el.type === "range" || tag === "RANGE-PICKER") return isNum(raw) ? Number(raw) : null;
-    if (el.type === "hidden") return isNum(raw) ? Number(raw) : text();
-    return text();
+    if (isMultiple(el)) return [...el.selectedOptions].map(option => option.value);
+    const { value } = el;
+    if (Array.isArray(value) || value instanceof Set) return [...value];
+    if (el.tagName === "SELECT") return value === "" ? null : value;
+    return el.matches?.(`[data-${P}-text]`) ? textIn(value) : numberOrText(el, value);
+  }
+  function numberOrText(el, value) {
+    if (isNumeric(el)) return numberIn(value);
+    return (el.type === "hidden" ? numberIn(value) : null) ?? textIn(value);
+  }
+
+  /** Moves a slider to its box's value; while that is blank, to the row's `rest` or a numeric placeholder, else it stays. */
+  function syncSlider(slider, box) {
+    slider.value = sliderPlace({ value: box.value, rest: slider.dataset[`${P}Rest`], placeholder: box.placeholder }) ?? slider.value;
+  }
+  function syncSwatch(swatch, text) {
+    const colour = text.value || text.placeholder;
+    if (isHex(colour)) swatch.value = colour;
   }
 
   /** Shows a value in a field, its slider and swatch with it, and tells nobody. */
   function showValue(el, v) {
-    const tag = el.tagName.toLowerCase();
     if (el.type === "checkbox") el.checked = !!v;
-    else if (tag === "select" && el.multiple) {
-      const want = new Set((Array.isArray(v) ? v : []).map(String));
-      for (const o of el.options) o.selected = want.has(o.value);
-    } else {
-      const text = blank(v) ? "" : String(v);
-      try { el.value = text; } catch { /* read-only element */ }
-      if (tag === "range-picker") for (const i of el.querySelectorAll("input")) i.value = text;
-      if (tag === "color-picker") {
-        const t = el.querySelector('input[type="text"]'); if (t) t.value = text;
-        const col = el.querySelector('input[type="color"]'), shown = text || t?.placeholder;
-        if (col && /^#[0-9a-f]{6}$/i.test(shown ?? "")) col.value = shown;
-      }
-    }
+    else if (isMultiple(el)) showChoices(el, v);
+    else showText(el, v);
     weightedOf(el)?.refresh();
     const slider = el.closest(`.${c("slide")}`)?.querySelector(`.${c("slider")}`);
-    if (slider) slider.value = [el.value, slider.dataset[`${P}Rest`], el.placeholder].find(isNum) ?? slider.value;
-    const swatch = el.nextElementSibling, colour = el.value || el.placeholder;
-    if (swatch?.matches(`.${c("swatch")}`) && /^#[0-9a-f]{6}$/i.test(colour)) swatch.value = colour;
+    if (slider) syncSlider(slider, el);
+    if (el.nextElementSibling?.matches(`.${c("swatch")}`)) syncSwatch(el.nextElementSibling, el);
   }
   /** Sets a field as if typed: showValue, then its input and change events. */
   function setFieldValue(el, v) {
     showValue(el, v);
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    el.dispatchEvent(new Event("change", { bubbles: true }));
+    for (const type of EDITS) fire(el, type);
   }
-  const kindOf = el => (el.type === "checkbox" ? "boolean" : el.tagName === "SELECT" ? "choice" : (el.type === "number" || el.type === "range" || el.tagName === "RANGE-PICKER") ? "number" : "text");
 
   /** What a field stands for: its value, or while it is blank the default it shows. */
   function valueInForce(el) {
     const v = fieldValue(el);
     if (v !== null) return v;
     const dflt = el?.dataset?.[`${P}Default`] ?? el?.placeholder;
-    return blank(dflt) ? null : isNum(dflt) ? Number(dflt) : dflt;
+    if (blank(dflt)) return null;
+    return isNum(dflt) ? Number(dflt) : dflt;
   }
 
-  return { fieldValue, showValue, setFieldValue, kindOf, valueInForce };
+  return { fieldValue, showValue, setFieldValue, syncSlider, syncSwatch, kindOf, valueInForce };
 }

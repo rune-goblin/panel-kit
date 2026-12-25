@@ -45,12 +45,13 @@ Remember to add `node_modules/panel-kit/` to the module's release zip: all of it
 
 | File | Exports |
 |---|---|
-| `lib/numbers.js` | `blank`, `isNum`, `numberOr(v, fallback)`, `clamp`, `clamp01`, `roundTo(v, step)` |
+| `lib/numbers.js` | `blank`, `isNum`, `numberOr(v, fallback)`, `clamp`, `clamp01`, `withinLimits(v, { min, max, free })`, `roundTo(v, step)` |
 | `lib/rect.js` | `intersectRect(a, b)`: two `[x, y, w, h]`, or null where they don't meet |
 | `lib/freeze.js` | `deepFreeze(value)` |
 | `lib/report.js` | `createReport(moduleId)` → `errorOnce(key, message, err)`, `reportError(message, err)`, `failures()` |
-| `lib/snap.js` | `snapAxis`, `snapTo`, `snapGrid`, `turn`, `scaleStep`: what a preview handle snaps with |
+| `lib/snap.js` | `snapAxis`, `snapGrid`, `turn`, `scaleStep`: what a preview handle snaps with |
 | `lib/scale.js` | `weightedScale`, `snapNear0`: a weighted slider's curve and its steps near 0 |
+| `lib/travel.js` | `SliderTravel`: a weighted slider's whole travel, position to value and back |
 | `lib/motion.js` | The image motions (see *Image motion*) |
 | `foundry/render.js` | `alive`, `sizedTarget`, `dropTarget`, `restoreTargetAfter` for render textures; `keepFirst`, `keepLast`, `keepBefore`, `keepAfter` for a child's place in a container |
 
@@ -67,7 +68,7 @@ Remember to add `node_modules/panel-kit/` to the module's release zip: all of it
 | `kit.ui.note(text, {icon, tone, cls, hidden})` | A line of small print; `tone: "warning"` colours it. |
 | `kit.ui.select(name, current, [[value, label], …], {default})` | A dropdown. `default`: what a blank choice stands for. |
 | `kit.ui.number(name, value, {min, max, step, placeholder, unit, after})` | A number box with its unit in a fixed column. A value past min or max goes back to it. |
-| `kit.ui.range(name, value, min, max, step, unit, {placeholder, ends, rest})` | Slider + number box, linked. The box carries the name and saves; blank means the default (its placeholder). `ends: ["Light", "Floor"]` puts words either side of the slider. `rest`: where the slider sits while the box is blank (for a default that isn't one number, e.g. "Auto"); without it a numeric placeholder, otherwise the slider stays put. A value past min or max goes back to it; `free: true` leaves it and the slider pins at its end. |
+| `kit.ui.range(name, value, {min, max, step, unit, placeholder, ends, rest})` | Slider + number box, linked. The box carries the name and saves; blank means the default (its placeholder). `ends: ["Light", "Floor"]` puts words either side of the slider. `rest`: where the slider sits while the box is blank (for a default that isn't one number, e.g. "Auto"); without it a numeric placeholder, otherwise the slider stays put. A value past min or max goes back to it; `free: true` leaves it and the slider pins at its end. |
 | `kit.ui.range(…, {curve, zeroAt, end, snap})` | A **weighted** slider in a kit row (any of those options makes it one). See *Weighted slider* below. Wired by `ui.finish`. |
 | `kit.ui.range(…, {scale: 100})` | A 0–1 field shown as 0–100 % (any scale): the box and slider work in shown units (min, max, step, placeholder, rest too), the named field keeps the value. |
 | `kit.ui.legend(title, {icon, hint, toggle: {name, checked, hint}})` | A section's legend; `toggle` puts an on/off box in it instead of an "Enabled" row. Off dims the section's body (`<p>-off`). See *Sections* below. |
@@ -89,7 +90,7 @@ Remember to add `node_modules/panel-kit/` to the module's release zip: all of it
 | `kit.compact.pinTop(root, elements)` | The counterpart: `elements` (in that order) go into one sticky block first in the form, which stays at the top. Call it on every render with the current elements; anything else in the block (a stale copy) is removed; `[]` unpins. The tab bar can go in. |
 | `kit.footerSwitch(root, {key, label, hint, checked, onChange})` | A labelled checkbox beside the submit button (Preview, Loop). Same switch per `key` on every render; `onChange(checked, event)` is the module's; its change event doesn't reach the sheet. Returns `{label, box}`. |
 | `kit.weighted(input, options)` | A weighted slider on a field the kit doesn't own (a Foundry row, the settings window). Returns a handle. |
-| `kit.weightedOf(input)` | The handle of a weighted field (`{slider, box, input, setRange(min, max), refresh()}`). |
+| `kit.weightedOf(input)` | The handle of a weighted field (`{slider, box, input, setRange(min, max), setDefault(v), refresh()}`). |
 | `kit.compact.removeDuplicateSections(root)` | Removes copies of sections that other modules add on every render (Tagger): siblings with the same title and the same field names. The newest stays. |
 | `kit.menu.basic(root, {enabled, fields, defaultOf, rows, labels})` | The ready-made right-click menu, one line per render: Copy, Paste and Reset to default on a row; Reset all on a section's legend or a sub-group's title. A field's default is blank when it shows its default as a placeholder (weighted and % rows too); `defaultOf(el)` overrides. `rows`: extra row selectors (`".pwm-prow"`). |
 | `kit.menu.attach(root, {fields, fieldItems, sectionItems, enabled, rows})` | Right-click menu per field row and per section heading (and sub-group title), items supplied by the module. Shift + right-click opens the browser's own menu. One menu per click: the innermost module's wins. |
@@ -99,7 +100,7 @@ Remember to add `node_modules/panel-kit/` to the module's release zip: all of it
 | `kit.showValue(el, v)` | Shows a value in a field, its slider and swatch, and fires no event. |
 | `kit.preview.define({ draw, handle, … })` | A preview card in a sheet section and its pop-out window, two views of one controller per open sheet. See *Preview card and window* below. |
 | `kit.rows.fields(name, values, fields, { text, hints, group })` | Rows built from the field descriptions a module passes in: dropdowns, sliders, X / Y pairs, colours, tick boxes and files. The module owns every field, option, default and word. See *Rows from field descriptions* below. |
-| `kit.ui.pair(nameX, nameY, x, y, {placeholder, min, max, step, link})` | Two number boxes on a row (X, Y), with a link button that keeps them the same size while pressed. |
+| `kit.ui.pair([nameX, x], [nameY, y], {placeholder, min, max, step, link})` | Two number boxes on a row (X, Y), with a link button that keeps them the same size while pressed. |
 
 ### Weighted slider
 
@@ -107,21 +108,22 @@ For open-ended values where most of the travel should go on the useful low range
 
 ```js
 // A kit row: the named field is a hidden number input beside the slider and box.
-kit.ui.row(L("Top"), L("TopHint"), kit.ui.range(name("top"), f.top ?? "", 0, maxTop, 0.5, units,
-  { curve: { mid: maxTop / 4 }, end: { at: "max", value: null, label: L("NoTop") } }))
+kit.ui.row(L("Top"), L("TopHint"), kit.ui.range(name("top"), f.top ?? "",
+  { min: 0, max: maxTop, step: 0.5, unit: units, curve: { mid: maxTop / 4 }, end: { at: "max", value: null, label: L("NoTop") } }))
 // A Foundry row (or the settings window): its own input stays, hidden, and still saves.
 const h = kit.weighted(root.querySelector('input[name="elevation"]'),
   { min: -10 * d, max: 100 * d, curve: { mid: 5 * d }, zeroAt: 0.15, snap: "near0" });
 h.setRange(lo, hi);   // a live range (Door Top follows Door Bottom)
+h.setDefault(v);      // a live default, in shown units (null: none); a blank field's slider moves to it
 ```
 
-- `min`, `max` (ui.range's own arguments): the slider's ends. The box holds a typed value to them; with `free: true` it takes any value and the slider pins at its end.
+- `min`, `max`: the slider's ends. The box holds a typed value to them; with `free: true` it takes any value and the slider pins at its end.
 - `curve: { mid }`: the value at halfway. A curved slider whose first step would sit more than 4% along keeps a sliver of travel (2%) for its low end and starts the curve at the first step, so there's no dead zone (Drift 0 → 0.05 took a fifth of the travel). `curve: { mid, symmetric: true }` with min = −max: 0 in the middle, the same curve each way. Exponent k = log((mid − min) ÷ (max − min)) ÷ log 0.5, value = min + (max − min) · p^k. A p² curve is `mid` at a quarter of the range. No curve: linear.
 - `zeroAt` (a range below 0): 0 sits at that part of the travel (0.15); above it the curve runs 0 → max with `mid` still at halfway, below it a gentler one (`curve.below`, 1.5) down to min.
 - `end: { at: "min" | "max", value, label }`: that end means "none". The slider there gives `value` (null = blank); the box shows `label` for it and reads blank or any word ("inf", "∞", "none", the label) back as it. Wall Top: `{ at: "max", value: null, label }`; Default Wall Height: `{ at: "min", value: 0, label: "Infinite" }`.
 - `snap`: a function, `"near0"` (0.5 under 10, 1 under 50, 5 above), or a step; else `step`. Typed values aren't snapped.
-- `placeholder`, `rest` (no `end`): shown / where the slider sits while the field is blank.
-- `units` (kit.weighted): text after the box, in the unit column.
+- `placeholder`: the default a blank field stands for, shown in the box. The named field carries it too, in its own units, so `valueInForce` and a preview's `num` read it as they read a plain field's. It has no use when the value of `end` is blank. `rest`: where the slider sits while the field is blank, for a default that is no number.
+- `units` (kit.weighted; `unit` in ui.range): text after the box, in the unit column.
 
 The slider is out of the tab order: Tab goes box to box, and the arrow keys on a box step it (Shift: ten steps). The field behind it takes any value (`step="any"`, no min / max: a value off its step would stop the form saving). Every change is set on the field with **input** while dragging and **change** on release or a typed value, as if typed there, so the module's own saving and previewing see it. Throttling saves while dragging stays in the module (it belongs with live editing). `linkSliders` leaves weighted rows alone (classes `<p>-wslide`, `<p>-wslider`, `<p>-wbox`, `<p>-wvalue`). `kit.weighted` removes `slim` from its Foundry row, so the slider spans like Foundry's slider rows.
 
@@ -195,7 +197,7 @@ const ctl = pv.bind(app, { root: section, name: k => `flags.${MODULE_ID}.mural.$
 **The handle.** Drag, scroll, Shift + scroll and keys on either card. Each pointer move is measured in the pointer's own space: the canvas's box on screen at that move (it includes Foundry's interface scale, a CSS zoom, a scaled window) and the latest drawing (a draft redraw mid-drag changes its pixels), so the subject follows the pointer 1 : 1. The module turns the gesture into its own fields:
 - `begin(ctl, { point })` → a state (e.g. the starting offsets); `drag(ctl, e)`; `end(ctl, { state })`. `e`: `state`; this move `dx`, `dy` (scene units) and `px`, `py` (canvas pixels); since the start `tx`, `ty` (scene units) and `sx`, `sy` (shares of the subject's box); `point` and `start` (the pointer from the box's middle: `x`, `y` scene units, `sx`, `sy` shares; for turning round a centre); `scale`, `inner`, `draw` (the latest draw's result); `near` (6 screen pixels as `px`, `scene`, `x` / `y` shares: how near counts for snapping); `snap` (the Snap switch, Alt held = off), `alt`, `shift`. Return `{ snapText, guides }` to show the snap chip and pass guides to the next draw.
 - `scale(ctl, { dir, factor, snap, source })` (scroll, + / −), `turn(ctl, { dir, by, snap, source })` (Shift + scroll: 15° with Snap, 5° without, 1° with Alt; [ / ]: 1°, Shift 15°), `nudge(ctl, { x, y, shift })` (arrow keys). Leave one out and that gesture does nothing.
-- Helpers, from `lib/snap.js`: `snapAxis(v, half, rotated, thr, labels)`, `snapTo(v, targets, thr)`, `snapGrid(v, step, thr, origin)` (the nearest multiple of `step`; for shares of an image, `0.25 / Scale` snaps in quarters of what you see), `turn(r, by, snap)`, `scaleStep(s, f, snap)`.
+- Helpers, from `lib/snap.js`: `snapAxis(v, { half, near, middleOnly, labels })`, `snapGrid(v, step, thr, origin)` (the nearest multiple of `step`; for shares of an image, `0.25 / Scale` snaps in quarters of what you see), `turn(r, by, snap)`, `scaleStep(s, f, snap)`.
 - **Saving:** during a gesture `ctl.set` fires `input` only; `change` fires once per field when it ends (release; 300 ms after the last scroll or key, or at once when the sheet is told to close). A module that saves on change saves once. A sheet that is closing or closed, or whose document was deleted, gets no `change`.
 
 **The controller** (`pv.bind` returns it; one per sheet, kept across re-renders): `field(key)` (the sheet's field, found by name anywhere in the window, another tab too), `value(key)` (`kit.fieldValue`), `num(key, dflt)` (blank: `dflt`, the bind's `defaults[key]`, the placeholder, 0), `values()`, `set(patch)` (keys → `name(key)`), `setRaw(name, value, type)`, `commit()`, `reset()`, `playing`, `changed()` (call it when something outside the fields changes the card: the document saved, a token selected), `subscribe(fn)` (`"values"`, `"bind"`, `"play"`, `"close"`), `doc`, `alive`.
@@ -207,7 +209,7 @@ const ctl = pv.bind(app, { root: section, name: k => `flags.${MODULE_ID}.mural.$
 
 **The window** (`pv.open(ctl)`): an ApplicationV2 window, resizable, its place and size remembered per client; one per `define`. It follows the sheet used last unless pinned; when its sheet closes it moves to the one used before, else says no sheet is open. Toolbar: the module's buttons, Play (when the drawing moves), the view switches (on / off, or `options` as a two-way toggle; remembered per client), "Following · <label>" and the pin. Between the card and the side panel a divider: drag it (or arrow keys on it) to share the width; remembered per client (`<storeKey>.panel`); double-click puts it back. The side panel (`panelWidth`, 340) is `panel(ctl)`'s kit rows (rows straight in it line up as a kit grid; `kit.ui.sub` groups collapse), wired by `kit.ui.finish`; it mirrors the sheet by field name: a change in it sets the sheet's field with the same event, the sheet's changes come back (not into a field being typed in), and a field dimmed in the sheet (`<p>-na` on its row or sub-group) or disabled there is dimmed or disabled here. It has the sheet's right-click menu (`kit.menu.basic`: Copy, Paste, Reset to default, through the mirror; `menu: { defaultOf, rows, labels, enabled }` to set it, `menu: false` for none), and a `kit.ui.pair` link button in it works the sheet's. `panelWired(panel, ctl)` and `panelRefresh(panel, ctl)` for the module's own extras (a note in a sub-group's title). `size: { width, height }` (820 × 520).
 
-**The card's layout** (`cardHtml({ side, sideGrid, tip })`): the card column (canvas, a bar with pop-out, the module's `cardButtons`, Play and the size readout, the tip, the note line) and `side` beside it (as it is; `sideGrid: true` puts kit rows in a kit grid whose label column is as wide as its longest label). Below `card.stackBelow` (380) px it stacks, the card on top. The kit measures the width itself (class `<p>-pv-narrow`), because Chromium sometimes left a container query with no width and the card never drew.
+**The card's layout** (`cardHtml({ side, sideGrid, tip })`): the card column (canvas, a bar with pop-out, the module's `cardButtons`, Play and the size readout, the tip, the note line) and `side` beside it (as it is; `sideGrid: true` puts kit rows in a kit grid whose label column is as wide as its longest label). Below 380 px it stacks, the card on top. The kit measures the width itself (class `<p>-pv-narrow`), because Chromium sometimes left a container query with no width and the card never drew.
 
 Classes: `<p>-pv-place`, `<p>-pv-card`, `<p>-pv-card-canvas`, `<p>-pv-card-bar`, `<p>-pv-card-size`, `<p>-pv-card-tip`, `<p>-pv-card-note`, `<p>-pv-side`; the window's `<p>-preview-app`, `<p>-pv-bar`, `<p>-pv-area`, `<p>-pv-canvas`, `<p>-pv-dims` (the marks; `<p>-pv-axis` the turning point), `<p>-pv-chip` (the snap chip), `<p>-pv-note`, `<p>-pv-split`, `<p>-pv-panel`, `<p>-pv-follow`. Buttons carry `data-<p>-pv="<id>"`.
 
@@ -255,7 +257,7 @@ The kit supplies components. A module supplies their content: which fields a pan
 
 An image's placement (Fit, Tile, Scale, Offset, Rotation, Fill) is a module's own list of descriptions. What each field does to the image is the module's too.
 
-`kit.ui.pair(nameX, nameY, x, y, { placeholder, step, link, linkHint })`: two number boxes, `step="any"` (a drag sets any value; the arrows step by `step`). With `link`, a link button: pressed (at first when both are equal), typing in one sets the other to the same size, keeping its sign. A preview handle sets both itself.
+`kit.ui.pair([nameX, x], [nameY, y], { placeholder, step, link, linkHint })`: two number boxes, `step="any"` (a drag sets any value; the arrows step by `step`). With `link`, a link button: pressed (at first when both are equal), typing in one sets the other to the same size, keeping its sign. A preview handle sets both itself.
 
 ### Defaults and limits
 
@@ -298,6 +300,11 @@ Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revisio
   - **Dimming:** `kit.dim` keeps each reason apart. `<p>-idle` and `<p>-na-section` are gone.
   - **Access:** labels name their controls, titles fold with Enter and Space, and the menu works from the keyboard.
   - **Escaping:** every label, hint and unit is escaped. `kit.raw(html)` lets markup through.
+  - **Named options:** `ui.range(name, value, { min, max, step, unit, … })`, `ui.pair([nameX, x], [nameY, y], opts)` and `snapAxis(v, { half, near, middleOnly, labels })`.
+  - **Removed:** `FX_VERSION`, `snapTo`, `createKit`'s `headerSelector`, a draw's `marksIn` and the card's `stackBelow`. A comment in the motion shader now names `lib/motion.js`, so a snapshot of that shader changes.
+  - **Slider defaults:** a blank weighted slider reports its default through `valueInForce`, `ctl.num` and the named field's `placeholder`. New: `setDefault(v)` on its handle.
+  - **The preview window's own state** (`ctl`, `view`, `pinned`, `stage`, `retarget`) moved off the window and is private to the kit. Read the sheet it shows with `pv.target()`. `define()._test` is gone.
+  - **Preview fixes:** a sheet redrawn mid-drag keeps saving, and a colour set from the window shows in the sheet's picker.
   - **Faults fixed:** `rows.fields` dropped `mid` beside `scale` or `none`. Listeners piled up on a window drawn again. `compact.removeDuplicateSections` removed another module's section with the same title.
   - **Tools:** `npm test`, `npm run gallery`.
 - 2.0.1 (2026-12-24): a scroll or key step made just before its sheet closes is kept. The kit fires its `change` as `close()` is called, so a sheet that saves as you edit saves it. The timer used to fire during the close animation, and Foundry threw on a wall window with no preview left. A closing sheet now gets no `change`.

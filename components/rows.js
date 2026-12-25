@@ -1,9 +1,6 @@
 import { blank, isNum, roundTo } from "../lib/numbers.js";
 
-export function createRows(k) {
-  const { c, ui, i18n } = k;
-  const defaultChoice = i18n.defaultChoice ?? (word => `Default (${word})`);
-
+export function createRows({ c, ui, defaultChoice = word => `Default (${word})` }) {
   /** The control for each kind of field description; the first whose key the description has. */
   const KINDS = {
     /** With a default, the first choice is blank and names it, so a field left alone follows the default. */
@@ -14,7 +11,7 @@ export function createRows(k) {
     },
     pair(f, { name, value, word }) {
       const [x, y] = f.pair;
-      return ui.pair(name(x), name(y), value(x), value(y), { placeholder: f.default, min: f.min, max: f.max, step: f.step, link: !!f.link, linkHint: f.link ? word(`${f.key}Link`) : "" });
+      return ui.pair([name(x), value(x)], [name(y), value(y)], { placeholder: f.default, min: f.min, max: f.max, step: f.step, link: !!f.link, linkHint: f.link ? word(`${f.key}Link`) : "" });
     },
     colour: (f, { name, value }) => ui.colour(name(f.key), value(f.key), { default: f.default, placeholder: f.placeholder }),
     tick: (f, { name, value }) => ui.checkbox(name(f.key), blank(value(f.key)) ? f.default : value(f.key)),
@@ -23,11 +20,11 @@ export function createRows(k) {
 
   function slider(f, { name, value, word }) {
     const factor = f.scale ?? 1, shown = v => (isNum(v) ? roundTo(Number(v) * factor, 1e-9) : v);
-    const opts = { free: !!f.free, scale: f.scale };
+    const opts = { min: shown(f.min), max: shown(f.max), step: shown(f.step), unit: f.unit, free: !!f.free, scale: f.scale };
     if (f.mid || f.symmetric) opts.curve = { mid: shown(f.mid), symmetric: !!f.symmetric };
     if (f.none) opts.end = { at: "max", value: null, label: word(`${f.key}_none`) };
     else opts.placeholder = shown(f.default);
-    return ui.range(name(f.key), value(f.key), shown(f.min), shown(f.max), shown(f.step), f.unit, opts);
+    return ui.range(name(f.key), value(f.key), opts);
   }
 
   /**
@@ -57,13 +54,10 @@ export function createRows(k) {
       value: key => values?.[key] ?? "",
       word: key => { const t = text?.(key); return blank(t) ? key : t; }
     };
-    return list.map(f => {
-      const kind = Object.keys(KINDS).find(key => f[key]);
-      const needs = f.needs && keys.has(f.needs) ? at.name(f.needs) : "";
-      return ui.row(at.word(f.key), hints ? text?.(`${f.key}Hint`) : "", (KINDS[kind] ?? slider)(f, at),
-        { cls: [c(`${group}-${f.key}`), f.cls].filter(Boolean).join(" "), types: f.types, needs, sub: !!f.needs });
-    }).join("");
+    const optsOf = f => ({ cls: [c(`${group}-${f.key}`), f.cls].filter(Boolean).join(" "), types: f.types, needs: keys.has(f.needs) ? at.name(f.needs) : "", sub: !!f.needs });
+    return list.map(f => ui.row(at.word(f.key), hints ? text?.(`${f.key}Hint`) : "", controlOf(f)(f, at), optsOf(f))).join("");
   }
+  const controlOf = f => KINDS[Object.keys(KINDS).find(key => f[key])] ?? slider;
 
   return { rows: { fields } };
 }

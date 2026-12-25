@@ -11,15 +11,18 @@ For the chat that maintains the module. You've been handed a new kit tag (see `K
 
 ## To 3.0.0
 
-1. **Paths.** `kit.js` → `components/index.js`. `fx.js` → `lib/motion.js`. `FX_FIELDS` → `components/motion-fields.js`. `kit.preview.snapGrid`, `snapAxis`, `snapTo`, `turn` and `scaleStep` → `lib/snap.js`.
+1. **Paths.** `kit.js` → `components/index.js`. `fx.js` → `lib/motion.js`. `FX_FIELDS` → `components/motion-fields.js`. `kit.preview.snapGrid`, `snapAxis`, `turn` and `scaleStep` → `lib/snap.js`.
 2. **Dependency test.** `lib/` from any layer, `foundry/` from `host/`, `components/` from `ui/`.
 3. **Shared functions.** Replace the module's own `sizedTarget`, `dropTarget`, `restoreTargetAfter`, `keep…`, `errorOnce`, `failures`, `intersectRect`, `deepFreeze` and `clamp` with the kit's.
 4. **Changed calls.** `ui.finish(app, section)` takes no root. `ui.button(label, { icon, hint, cls })`. `kit.linkSliders(root)` → `kit.ui.finish(app, root)`.
 5. **`kit.form`.** Rebuild its rows with `ui.row` and `ui.range`, `ui.colour`, `ui.number`. `form.show` → `kit.showValue`.
-6. **Dimming.** Replace each toggle of `<p>-na`, `<p>-idle` and `<p>-na-section` with `kit.dim(el, reason, on)`.
-7. **Escaping.** Pass plain words and units. Markup goes through `kit.raw`.
-8. **Blank dropdowns and colours.** Give `createKit` an `i18n.defaultChoice`. Check that each reader treats a blank as the default, and that Reset puts a blank.
-9. **Limits.** Add `free: true` to each field that takes values past its slider.
+6. **Named options.** `ui.range(name, value, min, max, step, unit, opts)` → `ui.range(name, value, { min, max, step, unit, …opts })`. `ui.pair(nameX, nameY, x, y, opts)` → `ui.pair([nameX, x], [nameY, y], opts)`. `snapAxis(v, half, rotated, thr, labels)` → `snapAxis(v, { half, near, middleOnly, labels })`.
+7. **Dimming.** Replace each toggle of `<p>-na`, `<p>-idle` and `<p>-na-section` with `kit.dim(el, reason, on)`.
+8. **Escaping.** Pass plain words and units. Markup goes through `kit.raw`.
+9. **Blank dropdowns and colours.** Give `createKit` an `i18n.defaultChoice`. Check that each reader treats a blank as the default, and that Reset puts a blank.
+10. **Limits.** Add `free: true` to each field that takes values past its slider.
+11. **Slider defaults.** Read a weighted field's default from the field itself (`kit.valueInForce(el)`, `el.placeholder`), and set a new one with `kit.weightedOf(el).setDefault(v)`. Remove code that reads or writes the handle's `box.placeholder` or `slider.value`.
+12. **Removed.** `FX_VERSION`, `snapTo`, `headerSelector`, `marksIn`, `stackBelow`, `define()._test`, and `ctl`, `view`, `pinned`, `stage` and `retarget` on the preview window (use `pv.target()`). Update a snapshot of the motion shader: one comment in it changed.
 
 The Slow Doors, Penumbra and Wall Murals checklists below describe steps up to 2.0.0, with the paths and calls of their time.
 

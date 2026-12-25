@@ -5,13 +5,15 @@ export const alive = texture => !!texture && !texture.destroyed && !!texture.bas
  * gets a new texture. `scaleMode` applies at creation only.
  */
 export function sizedTarget(rt, width, height, { resolution = 1, type, scaleMode } = {}) {
-  if (alive(rt) && rt.resolution === resolution && (type === undefined || rt.baseTexture.type === type)) {
+  if (alive(rt) && madeWith(rt, resolution, type)) {
     if (rt.width !== width || rt.height !== height) rt.resize(width, height);
     return rt;
   }
   dropTarget(rt);
   return PIXI.RenderTexture.create({ width, height, resolution, ...(type === undefined ? {} : { type }), ...(scaleMode === undefined ? {} : { scaleMode }) });
 }
+
+const madeWith = (rt, resolution, type) => rt.resolution === resolution && (type === undefined || rt.baseTexture.type === type);
 
 /** Returns null, for the field that held it. */
 export function dropTarget(rt) {
