@@ -154,6 +154,8 @@ ${app} p.hint.${p}-hint-tip { display: none; }
 :is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wslider { flex: 1; min-width: 0; margin: 0; height: var(--${p}-ctl-h); }
 :is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wbox { flex: 0 0 4.2em; width: 4.2em; min-width: 0; height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
 :is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wbox.${p}-wbox-wide { flex-basis: 5.5em; width: 5.5em; }
+/* A number box drags sideways until it is typed in. */
+:is(input[data-${p}-step], input.${p}-wbox):not(:focus, :disabled, :read-only) { cursor: ew-resize; touch-action: pan-y; }
 .${p}-wslide > .${p}-unit, .${p}-weighted-fields > .${p}-wunit { flex: 0 0 var(--${p}-unit-w); width: var(--${p}-unit-w); text-align: left; overflow: visible; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
 .${p}-wvalue[hidden], .${p}-weighted-fields > input[hidden] { display: none !important; }
 

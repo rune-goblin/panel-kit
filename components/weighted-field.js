@@ -3,6 +3,7 @@ import { SliderTravel } from "../lib/travel.js";
 import { fire } from "./events.js";
 import { arrowSteps } from "./keys.js";
 import { sliderPlace } from "./resting.js";
+import { scrub } from "./scrub.js";
 
 const endOf = end => (end ? { at: end.at === "max" ? "max" : "min", value: end.value ?? null, label: end.label ?? "" } : null);
 
@@ -72,6 +73,7 @@ export class WeightedField {
     slider.addEventListener("change", () => this.#fire("change"));
     box.addEventListener("focus", () => box.select());
     box.addEventListener("keydown", ev => this.#step(ev));
+    box.addEventListener("pointerdown", ev => this.#drag(ev));
     box.addEventListener("change", () => this.#commit(this.#parse(box.value)));
     input.addEventListener("input", () => this.#follow());
     input.addEventListener("change", () => this.#hold());
@@ -81,11 +83,22 @@ export class WeightedField {
     const steps = arrowSteps(ev);
     if (!steps) return;
     ev.preventDefault();
-    const { step } = this.options;
-    const from = Number([this.#parse(this.box.value), this.default].find(isNum) ?? this.min);
-    this.#commit(roundTo(from + steps * Number(isNum(step) ? step : this.travel.first), 1e-9));
+    this.#commit(roundTo(this.#start() + steps * this.#stepSize(), 1e-9));
     this.box.select();
   }
+  #drag(ev) {
+    scrub(ev, this.box, {
+      from: this.#start(), step: this.#stepSize(), hold: v => Number(this.#limit(v)),
+      input: v => { this.#write(v); this.refresh(); },
+      change: () => this.#fire("change")
+    });
+  }
+  #start() {
+    const v = this.#parse(this.box.value);
+    if (this.end && !isNum(v) && this.travel.isEnd(v)) return this[this.end.at];
+    return Number([v, this.default].find(isNum) ?? this.min);
+  }
+  #stepSize() { return Number(isNum(this.options.step) ? this.options.step : this.travel.first); }
 
   /** undefined: a word that is no value, so the box goes back to what the field holds. */
   #commit(v) {
