@@ -9,7 +9,7 @@ export function kitCss(p) {
   return `
 /* Panel kit v${KIT_VERSION} (rev ${KIT_REVISION}) (${p}) */
 ${s} { margin: var(--${p}-section-margin) 0 0; padding: 0.2rem 0.6rem 0.4rem; gap: 0.25rem; flex-shrink: 0; display: flex; flex-direction: column; }
-${s}:has(> legend), ${app} fieldset:has(> legend) { padding: 7px 14px 10px; }
+${s}:has(> legend), ${app} fieldset:has(> legend) { padding: 2px 14px 10px; }
 ${s} > legend { font-size: var(--${p}-title-size); font-weight: 600; padding: 0 0.3rem; margin-left: var(--${p}-title-indent); line-height: var(--${p}-title-lh); cursor: pointer; user-select: none; }
 ${s} .${p}-icon { margin-right: 0.35em; opacity: 0.8; }
 ${s} .${p}-grid { display: grid; grid-template-columns: var(--${p}-label-w) minmax(0, 1fr); align-items: center; gap: var(--${p}-row-gap) 0.5rem; }
@@ -47,11 +47,12 @@ ${s} .${p}-field > input.${p}-swatch { flex: 0 0 2.2em; width: 2.2em; height: va
 ${s} .${p}-field > button { flex: 0 0 auto; width: auto; height: var(--${p}-ctl-h); line-height: 1; margin: 0; }
 ${s} .${p}-note.${p}-note-warning { color: var(--color-level-warning, #e0a030); opacity: 1; }
 ${foldCss(p)}/* Sub-groups (ui.sub), the legend's on/off box (ui.legend), handed-over parts (handOver). */
-${s} .${p}-sub { margin-top: 0.15rem; display: flex; flex-direction: column; gap: var(--${p}-row-gap); transition: opacity 120ms; }
+${s} .${p}-sub { display: flex; flex-direction: column; gap: var(--${p}-row-gap); transition: opacity 120ms; }
 ${s} .${p}-sub[hidden] { display: none !important; }
-${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 4px; font-size: inherit; font-weight: inherit; margin: 10px 0 2px; padding: 0 0 1px; border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
+${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 4px; font-size: inherit; font-weight: inherit; margin: 8px 0 0; padding: 0 0 1px; border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
 ${s} .${p}-sub-head > .${p}-help { margin-left: 0; }
-${s} > legend + .${p}-sub > .${p}-sub-head { margin-top: 2px; }
+${s} > .${p}-sub.${p}-collapsed + .${p}-sub > .${p}-sub-head { margin-top: 2px; }   /* folded groups read as a list */
+${s} > legend + .${p}-sub > .${p}-sub-head { margin-top: 0; }
 ${s} .${p}-sub-head > .${p}-chev { flex: 0 0 10px; margin: 0; text-align: center; }
 /* What a sub-group holds lines up with its title's text: the arrow (10px) and its gap (4px). */
 ${s} .${p}-sub .${p}-label, ${s} .${p}-sub > .${p}-note, ${s} .${p}-sub .${p}-pv-place { padding-left: var(--${p}-sub-row-indent); }
@@ -70,7 +71,7 @@ ${s} .${p}-sub.${p}-na > :not(.${p}-sub-head), ${s}.${p}-off > .${p}-sub > :not(
 ${s} .${p}-sub.${p}-na > .${p}-sub-head, ${s}.${p}-off > .${p}-sub > .${p}-sub-head { opacity: var(--${p}-muted); transition: opacity 120ms; }
 .${p}-handed > .${p}-grid { opacity: var(--${p}-dim); }
 .${p}-handed-note { margin: 0.1rem 0 0; font-size: 0.9em; font-style: italic; opacity: var(--${p}-muted); line-height: 1.3; }
-.${p}-help { font-size: 0.8em; margin-left: 0.3em; opacity: 0.55; cursor: help; }
+.${p}-help { font-size: 0.8em; margin-left: 0.3em; opacity: 0.8; cursor: help; }
 
 /* Game Settings (settings.compact): this module's rows: a title line, one line of description under it.
    The kit owns the row's layout outright (a grid, its height from its content): Foundry v14 holds its rows to one
