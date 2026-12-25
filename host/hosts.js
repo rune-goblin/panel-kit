@@ -38,10 +38,13 @@ export function createHosts({ module, words = {} }) {
   /** @param {any} app */
   const adapterFor = app => ADAPTERS.find(({ documentName }) => documentName === app.document?.documentName);
 
+  /** Without one, every section of a wall window is Foundry's or an older release's, which saves for itself. */
+  const hasWallSection = () => contributions.some(({ window: kind }) => kind === "wall");
+
   /** @param {any} app @param {Adapter} adapter */
   function isLive({ constructor, document, isEditable }, { kind }) {
     if (!game.user.isGM || !isEditable || stoodDown.has(kind) || !document.collection?.has(document.id)) return false;
-    return kind === "wall" ? wallIsWrapped : !!constructor[LIVE_SHEET];
+    return kind === "wall" ? wallIsWrapped && hasWallSection() : !!constructor[LIVE_SHEET];
   }
 
   /** @param {any} app @param {Adapter} adapter */
@@ -61,7 +64,7 @@ export function createHosts({ module, words = {} }) {
       const adapter = adapterFor(app);
       if (!adapter) return next(data);
       if (open(app, adapter).session.live) return app.document;
-      if (adapter.kind !== "wall") return next(data);
+      if (adapter.kind !== "wall" || !hasWallSection()) return next(data);
       // The real wall stays on the map, with its label and its handles: this copy is never drawn.
       const copy = app.document.clone(data);
       copy._destroyed = true;

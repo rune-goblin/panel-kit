@@ -129,6 +129,7 @@ Read in Foundry 14.371's client code (`client/applications/api/document-sheet.mj
 - **Old Wall Murals beside a new neighbour:** the session. Old Wall Murals has no writer of its own. Its fields are named fields in the form, so they save live and restore on close.
 - **Old Slow Doors beside a new Wall Profile or Wall Murals:** old Slow Doors, as today. Its `liveWallConfig` reads its own setting, and no handshake stops it. The new module calls `Hosts.standDown("wall", …)` at `ready`, the session is not live, and nothing restores on close. With `liveWallConfig` on, Slow Doors saves every field at once. With it off, it saves its own fields at once and Foundry's Update saves the rest. New Wall Profile has no `applyImmediately`, so nothing writes twice.
 - **Old Slow Doors and old Wall Profile beside a new Wall Murals:** as the line above. Wall Murals' provider answer keeps old Wall Profile's listener off.
+- **No new release but Penumbra's, which has no section here:** the old releases, as today. A wall window is live only when a module contributed a section to it.
 
 ### Light window
 - **New Penumbra, with any Wall Profile:** the session. Wall Profile's fields are named fields in the form.
@@ -136,4 +137,4 @@ Read in Foundry 14.371's client code (`client/applications/api/document-sheet.mj
 - **No Penumbra, or another module's light sheet registered:** Foundry's own saving. The session is not live, and Wall Profile's Range Top sits in Foundry's window as it does today.
 
 ### Tests
-Each pairing above, in both load orders: the sections' order, and one write per change. `npm run test:mix` runs them (`test/mix/`). The pairings with a new Penumbra wait for its release on the host.
+Each pairing above, in both load orders: the sections' order, and one write per change. `npm run test:mix` runs them (`test/mix/`). Penumbra's old release stands in every pairing but the three named for a new one.

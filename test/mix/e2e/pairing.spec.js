@@ -7,6 +7,8 @@ const { old, without = [] } = PAIRINGS[PAIRING];
 const active = IDS.filter(id => !without.includes(id)), isOld = id => old.includes(id), has = id => active.includes(id);
 /** An old Slow Doors saves the wall window itself, and what it saves stands. */
 const isLive = !isOld("slow-doors"), allOld = active.every(isOld);
+/** Old Wall Profile then saves each field of the wall window at once, whatever Slow Doors is set to. */
+const oldWall = active.filter(id => id !== "penumbra").every(isOld);
 
 const BARS = "flags.slow-doors.bars", TOP = "sd-height-wallTop", TINT = "flags.wall-murals.mural.tint";
 const RANGE = "flags.wall-profile.rangeTop", SAVED_TOP = "flags.wall-profile.top";
@@ -158,7 +160,7 @@ test(`opening the window and pressing Update stores nothing${isLive ? "" : " but
 });
 
 test("with the old Slow Doors' live saving off, a mural and a Foundry field wait for Update", async ({ gm }) => {
-  test.skip(isLive || allOld, "only an old Slow Doors has the setting");
+  test.skip(isLive || oldWall, "only an old Slow Doors beside a new module waits for Update");
   await setting(gm, "slow-doors", "liveWallConfig", false);
   try {
     const sheet = await openWindow(gm, "walls");
@@ -183,4 +185,18 @@ test("Range Top in the light window is written once at most, and Update keeps it
   await expect.poll(async () => (await stored(gm, "AmbientLight"))[RANGE]).toBe(12);
   await gm.waitForTimeout(200);
   expect((await writes(gm)).filter(paths => paths.includes(RANGE))).toHaveLength(1);
+});
+
+test("a change in the light window is written once, and close restores it", async ({ gm }) => {
+  test.skip(!has("penumbra"), "Foundry saves the light window on Update alone");
+  const before = await stored(gm, "AmbientLight"), sheet = await openWindow(gm, "lights");
+  for (const [name, value, saved] of [["config.dim", "40", 40], [RANGE, "12", 12]]) {
+    await gm.evaluate(() => { globalThis.writes = []; });
+    await setField(sheet, name, value);
+    await expect.poll(async () => (await stored(gm, "AmbientLight"))[name], name).toBe(saved);
+    await gm.waitForTimeout(400);
+    expect((await writes(gm)).filter(paths => paths.includes(name)), name).toHaveLength(1);
+  }
+  await gm.evaluate(() => canvas.scene.lights.contents[0].sheet.close());
+  await expect.poll(async () => { const { "config.dim": dim, [RANGE]: range } = await stored(gm, "AmbientLight"); return [dim, range ?? null]; }).toEqual([before["config.dim"], before[RANGE] ?? null]);
 });

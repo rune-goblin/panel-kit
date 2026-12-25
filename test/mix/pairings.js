@@ -16,5 +16,8 @@ export const PAIRINGS = {
   "new-slow-doors": { port: 30016, old: ["penumbra", "wall-profile", "wall-murals"] },
   "new-wall-profile": { port: 30017, old: ["penumbra", "slow-doors", "wall-murals"] },
   "all-old": { port: 30018, old: ["penumbra", "wall-profile", "slow-doors", "wall-murals"] },
-  "no-penumbra": { port: 30019, old: [], without: ["penumbra", "wall-murals"] }
+  "no-penumbra": { port: 30019, old: [], without: ["penumbra", "wall-murals"] },
+  "new-penumbra": { port: 30020, old: [] },
+  "new-penumbra-old-wall-profile": { port: 30021, old: ["wall-profile"] },
+  "only-new-penumbra": { port: 30022, old: ["wall-profile", "slow-doors", "wall-murals"] }
 };

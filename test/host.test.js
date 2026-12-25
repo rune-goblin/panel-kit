@@ -247,7 +247,7 @@ test("a wall's window edits the real wall: a drag sends nothing, its release one
 });
 
 test("Update sends the edited fields alone and keeps them", async () => {
-  const { app, field, doc } = await opened([]), before = structuredClone(doc._source);
+  const { app, field, doc } = await opened([section("mod", "own")]), before = structuredClone(doc._source);
   type(field("move"), "0");
   await app.submit({ move: 0, door: 0, animation: null });
   expect(doc.writes.map(({ changes }) => changes)).toEqual([{ move: 0 }, { move: 0, animation: null }]);
@@ -255,7 +255,7 @@ test("Update sends the edited fields alone and keeps them", async () => {
 });
 
 test("a window whose scene was deleted closes with no write and no complaint", async () => {
-  const { app, field, doc } = await opened([]), scenes = new Set(["scene"]);
+  const { app, field, doc } = await opened([section("mod", "own")]), scenes = new Set(["scene"]);
   doc.parent = { id: "scene", collection: scenes };
   type(field("move"), "0");
   await moment();
@@ -265,7 +265,7 @@ test("a window whose scene was deleted closes with no write and no complaint", a
 });
 
 test("a wall's ends save as one array and restore as one", async () => {
-  const { app, host, doc } = await opened([]);
+  const { app, host, doc } = await opened([section("mod", "own")]);
   host.session.setMany({ "c.0": 10, "c.3": 30 });
   await moment();
   expect(doc.writes[0].changes).toEqual({ c: [10, 0, 100, 30] });
@@ -286,6 +286,7 @@ test("a wall dragged on the canvas reaches the session, and one let go of goes b
 test("an undrawn copy that an old Wall Profile left is replaced by the wall", async () => {
   const app = wallSheet(wallDocument());
   offerCopy("mod");
+  contribute(section("mod", "own"));
   hosts();
   app._createPreview = async () => ({ _source: app.document._source });
   await app.render();
@@ -299,6 +300,7 @@ test.each([
   ["one stood down", () => { vi.spyOn(console, "info").mockImplementation(() => {}); hosts().standDown("wall", "an old neighbour saves it"); }]
 ])("%s window saves nothing by itself and submits the whole form", async (_, arrange) => {
   offerCopy("mod");
+  contribute(section("mod", "own"));
   arrange();
   const app = wallSheet(wallDocument());
   hosts();
@@ -310,9 +312,16 @@ test.each([
   expect(app.document.writes.map(({ changes }) => changes)).toEqual([{ move: 0, door: 0 }]);
 });
 
+test("a wall window that no module gave a section stays Foundry's, preview and saving both", async () => {
+  const { app, host, field, doc } = await opened([]);
+  type(field("move"), "0");
+  await moment();
+  expect([host.session.live, app._preview.copy, doc.writes]).toEqual([false, true, []]);
+});
+
 test("standing down one kind leaves an open window and the other kind live", async () => {
   vi.spyOn(console, "info").mockImplementation(() => {});
-  const { host } = await opened([]);
+  const { host } = await opened([section("mod", "own")]);
   hosts().standDown("wall", "reason");
   const light = kitLightSheet(lightDocument());
   await light.render();
@@ -342,7 +351,7 @@ test("the kit's light sheet is live, and Foundry's own is not and keeps its prev
 
 test("a save that fails tells the user once, and the server's own refusal is left to Foundry", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
-  const { doc, field } = await opened([]);
+  const { doc, field } = await opened([section("mod", "own")]);
   doc.refuse = new Error("no");
   type(field("move"), "0");
   await moment();
