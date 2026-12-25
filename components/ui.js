@@ -11,7 +11,7 @@ const isWeighted = ({ curve, zeroAt, end, snap, scale }) => !!(curve || end || s
  * `control`, `rows` and `body` are markup that other builders made.
  * wireControls(section) and wireWindow(window, section) are what ui.finish wires beyond folding.
  */
-export function createUi({ P, c, helpIcon, makeCollapsible, weightedMarkup, wireControls, wireWindow }) {
+export function createUi({ P, c, helpIcon, makeCollapsible, weightedMarkup, dialMarkup, wireControls, wireWindow }) {
   const data = (key, v) => ({ [`data-${P}-${key}`]: blank(v) ? null : v });
   const classes = (...names) => names.filter(Boolean).join(" ");
   const hasElement = tag => !!globalThis.customElements?.get?.(tag);
@@ -103,6 +103,12 @@ export function createUi({ P, c, helpIcon, makeCollapsible, weightedMarkup, wire
         <span class="${c("unit")}">${words(unit)}</span>
       </div>`;
     },
+    /**
+     * An angle: an arm on a circle, and a number box that carries the name. min, max (−180 and 180), step (1), unit ("°"),
+     * placeholder as for a number. zero: the way the arm points at 0, in degrees clockwise from up. Dragging round the
+     * circle turns the arm; Shift snaps to 15°, Alt turns by tenths.
+     */
+    dial: dialMarkup,
     /** A colour. Blank is `default`, shown in its swatch, or `placeholder` words ("None"). */
     colour(name, value, { default: dflt, placeholder } = {}) {
       const attrs = attrsOf({ name, value: value ?? "", placeholder: placeholder ?? dflt, ...data("default", dflt) });

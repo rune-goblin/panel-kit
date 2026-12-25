@@ -38,7 +38,7 @@ function showText(el, v) {
   PICKERS[el.tagName]?.(el, text);
 }
 
-export function createValues({ P, c, weightedOf }) {
+export function createValues({ P, c, weightedOf, syncDial }) {
   /**
    * A field's value for saving, typed: checkbox → true / false; a multiple
    * select → its values; select → its value (empty: null); text, a
@@ -78,6 +78,7 @@ export function createValues({ P, c, weightedOf }) {
     weightedOf(el)?.refresh();
     const slider = el.closest(`.${c("slide")}`)?.querySelector(`.${c("slider")}`);
     if (slider) syncSlider(slider, el);
+    syncDial(el);
     if (el.nextElementSibling?.matches(`.${c("swatch")}`)) syncSwatch(el.nextElementSibling, el);
   }
   /** Sets a field as if typed: showValue, then its input and change events. */

@@ -3,6 +3,7 @@ import { blank, isNum, roundTo } from "../lib/numbers.js";
 export function createRows({ c, ui }) {
   /** The control for each kind of field description; the first whose key the description has. */
   const KINDS = {
+    dial: (f, { name, value }) => ui.dial(name(f.key), value(f.key), { min: f.min, max: f.max, step: f.step, unit: f.unit, placeholder: f.default, zero: f.zero }),
     /** The default's own choice is blank, so a field left alone follows the default. */
     options(f, { name, value, word }) {
       return ui.select(name(f.key), value(f.key), f.options.map(o => [o, word(`${f.key}_${o}`)]), { default: f.default });
@@ -35,6 +36,7 @@ export function createRows({ c, ui }) {
    *     { min, max, step, unit, default, mid, symmetric, scale, none, free }   a slider and box (ui.range). mid: a
    *       weighted curve; scale: shown × this; none: the far right is blank, worded text("<key>_none"), so `default`
    *       has no use; free: takes values past min and max. They combine; every number is the field's own, before scale
+   *     { dial: true, min, max, step, unit, default, zero }     an angle as an arm on a circle, and a box (ui.dial)
    *     { pair: [keyX, keyY], min, max, step, default, link }     two number boxes; link words: text("<key>Link")
    *     { colour: true, default, placeholder }
    *     { tick: true, default }              a checkbox. It has no blank, so it saves what it shows

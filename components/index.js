@@ -3,6 +3,7 @@ import { createCollapse } from "./collapse.js";
 import { createWeighted } from "./weighted.js";
 import { createValues } from "./values.js";
 import { createWiring } from "./wiring.js";
+import { createDial } from "./dial.js";
 import { createLabels } from "./labels.js";
 import { createFollow } from "./follow.js";
 import { createSheet } from "./sheet.js";
@@ -30,15 +31,16 @@ export function createKit({ prefix: P = "pk", storeKey, collapsedByDefault = /^$
   const c = name => `${P}-${name}`;
   const { refit, helpIcon, helpOf, addHelp, makeCollapsible, makeDialogCollapsibles } = createCollapse({ P, c, storeKey, collapsedByDefault });
   const { weighted, weightedOf, wireWeighted, weightedMarkup } = createWeighted({ P, c });
-  const { fieldValue, showValue, setFieldValue, syncSlider, syncSwatch, kindOf, valueInForce } = createValues({ P, c, weightedOf });
+  const { dialMarkup, syncDial, wireDials } = createDial({ P, c });
+  const { fieldValue, showValue, setFieldValue, syncSlider, syncSwatch, kindOf, valueInForce } = createValues({ P, c, weightedOf, syncDial });
   const { linkSliders, wireLinks, wireSteps, wireSwatches } = createWiring({ P, c, syncSlider, syncSwatch });
   const { nameControls, matchLabelColour } = createLabels({ P, c });
   const { dim, wireNeeds, followSelect, handOver } = createFollow({ P, c, valueInForce });
   const { compact, footerSwitch } = createSheet({ P, c, addHelp, makeDialogCollapsibles });
   const { settings } = createSettings({ c, addHelp });
   const { ui } = createUi({
-    P, c, helpIcon, makeCollapsible, weightedMarkup,
-    wireControls: section => { for (const wire of [linkSliders, wireWeighted, wireSwatches, wireLinks, wireSteps, nameControls]) wire(section); },
+    P, c, helpIcon, makeCollapsible, weightedMarkup, dialMarkup,
+    wireControls: section => { for (const wire of [linkSliders, wireWeighted, wireSwatches, wireLinks, wireSteps, wireDials, nameControls]) wire(section); },
     wireWindow: (win, section) => { wireNeeds(win, section); matchLabelColour(win, section); }
   });
   const { menu } = createMenu({ P, c, i18n, setFieldValue, kindOf });

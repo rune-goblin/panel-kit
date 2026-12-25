@@ -127,6 +127,7 @@ hosts().of(app)?.field("flags.wall-profile.top").lock("mural", "Set by the image
 | `kit.showValue(el, v)` | Shows a value in a field, its slider and swatch, and fires no event. |
 | `kit.preview.define({ draw, handle, … })` | A preview card in a sheet section and its pop-out window, two views of one controller per open sheet. See *Preview card and window* below. |
 | `kit.rows.fields(name, values, fields, { text, hints, group })` | Rows built from the field descriptions a module passes in: dropdowns, sliders, X / Y pairs, colours, tick boxes and files. The module owns every field, option, default and word. See *Rows from field descriptions* below. |
+| `kit.ui.dial(name, value, {min, max, step, unit, placeholder, zero})` | An angle as an arm on a circle, beside a number box that carries the name. Drag round the circle to turn it (Shift snaps to 15°, Alt turns by tenths). `zero`: the way the arm points at 0, in degrees clockwise from up. In a field description: `{ dial: true, … }`. |
 | `kit.ui.pair([nameX, x], [nameY, y], {placeholder, min, max, step, link})` | Two number boxes on a row (X, Y), with a link button that keeps them the same size while pressed. |
 
 ### Weighted slider
