@@ -10,7 +10,7 @@ export function kitCss(p) {
 /* Panel kit v${KIT_VERSION} (rev ${KIT_REVISION}) (${p}) */
 ${s} { margin: var(--${p}-section-margin) 0 0; padding: 0.2rem 0.6rem 0.4rem; gap: 0.25rem; flex-shrink: 0; display: flex; flex-direction: column; }
 ${s}:has(> legend), ${app} fieldset:has(> legend) { padding: calc(var(--${p}-group-gap) + 2px) 14px 10px; }
-${s} > legend { font-size: var(--${p}-title-size); font-weight: 600; padding: 0 0.3rem; margin-left: var(--${p}-title-indent); line-height: var(--${p}-title-lh); cursor: pointer; user-select: none; }
+${s} > legend { font-size: var(--${p}-title-size); font-weight: 600; color: var(--color-text-emphatic, inherit); padding: 0 0.3rem; margin-left: var(--${p}-title-indent); line-height: var(--${p}-title-lh); cursor: pointer; user-select: none; }
 ${s} .${p}-icon { margin-right: 0.35em; opacity: 0.8; }
 ${s} .${p}-grid { display: grid; grid-template-columns: var(--${p}-label-w) minmax(0, 1fr); align-items: center; gap: var(--${p}-row-gap) 0.5rem; }
 ${s} .${p}-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: var(--${p}-ctl-h); transition: opacity 120ms; }
@@ -26,7 +26,7 @@ ${s} .${p}-field > input { flex: 1; min-width: 0; height: var(--${p}-ctl-h); pad
 ${s} .${p}-field > file-picker { flex: 1; min-width: 0; }
 ${s} .${p}-slide > .${p}-slider { height: var(--${p}-ctl-h); }
 /* The look, for every module at once: set --panel-kit-<name> on :root; for one module, --<prefix>-<name>. */
-:root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-num-w: var(--panel-kit-num-w, calc(4.2em + 0.4rem + var(--${p}-unit-w))); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-dial-size: var(--panel-kit-dial-size, calc(2 * var(--${p}-ctl-h) + var(--${p}-row-gap) - 4px)); --${p}-row-gap: var(--panel-kit-row-gap, 4px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 1px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-group-gap: var(--panel-kit-group-gap, 6px); --${p}-sub-row-indent: var(--panel-kit-sub-row-indent, 14px); --${p}-dim: var(--panel-kit-dim, 0.7); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); }
+:root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-num-w: var(--panel-kit-num-w, calc(4.2em + 0.4rem + var(--${p}-unit-w))); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-dial-size: var(--panel-kit-dial-size, calc(2 * var(--${p}-ctl-h) + var(--${p}-row-gap) - 4px)); --${p}-row-gap: var(--panel-kit-row-gap, 4px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 2px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-group-gap: var(--panel-kit-group-gap, 6px); --${p}-sub-row-indent: var(--panel-kit-sub-row-indent, 14px); --${p}-dim: var(--panel-kit-dim, 0.7); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); }
 ${s} .${p}-readout { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
 ${s} .${p}-slide > .${p}-end { flex: 0 0 auto; font-size: 0.85em; opacity: 0.7; white-space: nowrap; }
 ${s} .${p}-row[hidden] { display: none; }
@@ -49,7 +49,7 @@ ${s} .${p}-note.${p}-note-warning { color: var(--color-level-warning, #e0a030); 
 ${foldCss(p)}/* Sub-groups (ui.sub), the legend's on/off box (ui.legend), handed-over parts (handOver). */
 ${s} .${p}-sub { display: flex; flex-direction: column; gap: var(--${p}-row-gap); transition: opacity 120ms; }
 ${s} .${p}-sub[hidden] { display: none !important; }
-${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 4px; font-size: inherit; font-weight: inherit; margin: 0; cursor: pointer; user-select: none; }
+${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 4px; font-size: inherit; font-weight: 600; margin: 0; cursor: pointer; user-select: none; }
 ${s} .${p}-sub-head > .${p}-help { margin-left: 0; }
 ${s} :not(legend) + .${p}-sub { margin-top: calc(var(--${p}-group-gap) + 3px - var(--${p}-row-gap)); }
 ${s} :is(.${p}-sub, .${p}-row, .${p}-grid) + .${p}-sub { padding-top: calc(var(--${p}-group-gap) + 3px); border-top: 1px solid var(--${p}-line); }
@@ -111,7 +111,7 @@ ${s} .${p}-row.${p}-row-sub > .${p}-label, .${p}-row.${p}-row-sub > .${p}-label 
 ${app} .window-content { padding: 0.5rem 0.75rem; gap: var(--${p}-section-gap); overflow-y: auto; }
 ${app} .window-content > form, ${app} .standard-form, ${app} .window-content > .standard-form > * { gap: var(--${p}-section-gap); }
 ${app} fieldset { margin: var(--${p}-section-margin) 0 0; padding: 0.2rem 0.6rem 0.4rem; gap: 0.2rem; }
-${app} fieldset > legend, ${app} :is(.${p}-section-head, .panel-section-head) { font-size: var(--${p}-title-size); font-weight: 600; padding: 0 0.3rem; margin: 0; line-height: var(--${p}-title-lh); cursor: pointer; user-select: none; }
+${app} fieldset > legend, ${app} :is(.${p}-section-head, .panel-section-head) { font-size: var(--${p}-title-size); font-weight: 600; color: var(--color-text-emphatic, inherit); padding: 0 0.3rem; margin: 0; line-height: var(--${p}-title-lh); cursor: pointer; user-select: none; }
 ${app} fieldset > legend { margin-left: var(--${p}-title-indent); }
 ${app} fieldset > legend:not(:has(> [class*="-chev"])) { cursor: default; }
 ${app} .window-content :is(h2, h3, h4):is(.${p}-section-head, .panel-section-head) { font-size: var(--${p}-title-size); font-family: inherit; margin: 0.35rem 0 0.1rem; padding: 0 0 1px; border-bottom-width: 1px; line-height: 1.4; }
