@@ -4,6 +4,7 @@ import { elementOf } from "./window.js";
 const SCROLL = "__panelKitScroll1";
 const USER_MS = 600;   // a scroll this soon after a wheel, key, pointer or touch is the user's
 const USER_EVENTS = ["wheel", "keydown", "pointerdown", "touchstart"];
+const RELEASE_EVENTS = ["pointerup", "pointercancel", "pointermove"];
 const PASSIVE = { capture: true, passive: true };
 const PATH_STEPS = 6;
 
@@ -39,13 +40,29 @@ export function keepScroll(app, root) {
   requestAnimationFrame(() => restore(win, state));
 }
 
+/** A dragged scroll bar sends no pointer moves, so a pressed pointer is the user's until its release, or a move with no button down. */
+function holdUntilRelease(win, state) {
+  state.held?.abort();
+  const held = state.held = new AbortController();
+  const release = ev => {
+    if (ev.type === "pointermove" && ev.buttons) return;
+    state.userAt = performance.now();
+    state.held = null;
+    held.abort();
+  };
+  for (const type of RELEASE_EVENTS) win.ownerDocument.addEventListener(type, release, { ...PASSIVE, signal: held.signal });
+}
+
+const isUsers = state => !!state.held || performance.now() - state.userAt < USER_MS;
+
 function watch(win, state) {
   if (!once(win, `${SCROLL}On`)) return;
   for (const type of USER_EVENTS) win.addEventListener(type, () => { state.userAt = performance.now(); }, PASSIVE);
+  win.addEventListener("pointerdown", () => holdUntilRelease(win, state), PASSIVE);
   win.addEventListener("scroll", ({ target: el }) => {
     if (state.restoring) return;
     const key = scrollKey(win, el), top = state.saved.get(key);
-    if (performance.now() - state.userAt < USER_MS) state.saved.set(key, el.scrollTop);
+    if (isUsers(state)) state.saved.set(key, el.scrollTop);
     else if (moved(el, top)) el.scrollTop = top;
   }, PASSIVE);
 }

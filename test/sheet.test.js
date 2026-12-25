@@ -80,6 +80,18 @@ test("a scroll the user didn't make is put back", () => {
   expect(content.scrollTop).toBe(120);
 });
 
+test("a held scroll bar keeps its scroll however long the drag, and a scroll after the release is put back", () => {
+  const content = win.querySelector(".window-content"), now = vi.spyOn(performance, "now").mockReturnValue(1000);
+  const scrollTo = (at, top) => { now.mockReturnValue(at); content.scrollTop = top; content.dispatchEvent(new Event("scroll")); return content.scrollTop; };
+  Object.defineProperties(content, { scrollHeight: { value: 900 }, clientHeight: { value: 300 } });
+  kit.keepScroll(app(), form);
+  content.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, buttons: 1 }));
+  expect([scrollTo(1100, 50), scrollTo(3000, 200), scrollTo(9000, 400)]).toEqual([50, 200, 400]);
+  document.dispatchEvent(new MouseEvent("pointermove", { buttons: 0 }));
+  expect(scrollTo(9700, 0)).toBe(400);
+  now.mockRestore();
+});
+
 test("one of Foundry's older windows, whose element is a jQuery object, works the same", () => {
   const sheet = openSheet(), old = { element: { 0: sheet.element, length: 1, jquery: "3" }, setPosition() {} };
   const section = drawSection(sheet, kit.ui.row("A", "", kit.ui.number("a", 1, {})));
