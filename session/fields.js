@@ -13,7 +13,7 @@ const LIVE_INSIDE = ["COLOR-PICKER", "RANGE-PICKER", "FILE-PICKER"];
 /** @param {Element} el @param {HTMLElement} root @returns {el is Field} */
 function isField(el, root) {
   if (!/^(INPUT|SELECT|TEXTAREA)$|-/.test(el.tagName) || !el.getAttribute("name")) return false;
-  if (["submit", "button", "reset", "image"].includes(/** @type {any} */ (el).type)) return false;
+  if (el instanceof HTMLInputElement && ["submit", "button", "reset", "image"].includes(el.type)) return false;
   // A field that its module gave to another form saves itself.
   if (el.hasAttribute("form") && el.getAttribute("form") !== root.id) return false;
   return !el.parentElement?.closest(COMPOUND);
