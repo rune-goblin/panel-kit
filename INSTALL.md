@@ -1,13 +1,27 @@
 # Installing this kit in a module
 
-For the chat that maintains the module. You've been handed a new kit tag (see `KIT_REVISION` in `kit.js` and the revision list in `README.md`).
+For the chat that maintains the module. You've been handed a new kit tag (see `KIT_REVISION` in `components/version.js` and the revision list in `README.md`).
 
 ## Always
 
 1. Set the module's `panel-kit` entry in `dependencies` in `package.json` to the new tag, then run `npm install`. The module imports the kit from `node_modules/panel-kit/`. Never edit anything there: the kit is maintained in `rune-goblin/panel-kit`. If a change seems to need the kit, say so instead.
 2. Go through your module's checklist below. Every item is a check: if it's already there, leave it; if it's missing, add it. Items marked **Remove** are the reverse: if it's still there, take it out. Don't undo or rewrite anything else in the module.
-3. Bump `module.json`'s version, add a changelog line ("Panel kit <revision>: …", summarised from the revision list in `README.md`), and make sure `node_modules/panel-kit/` is in the release zip, all of it (`kit.js` imports `preview.js` and `fx.js`).
+3. Bump `module.json`'s version, add a changelog line ("Panel kit <revision>: …", summarised from the revision list in `README.md`), and make sure `node_modules/panel-kit/` is in the release zip, all of it.
 4. Tell the user which checklist items you had to add, if any.
+
+## To 3.0.0
+
+1. **Paths.** `kit.js` → `components/index.js`. `fx.js` → `lib/motion.js`. `FX_FIELDS` → `components/motion-fields.js`. `kit.preview.snapGrid`, `snapAxis`, `snapTo`, `turn` and `scaleStep` → `lib/snap.js`.
+2. **Dependency test.** `lib/` from any layer, `foundry/` from `host/`, `components/` from `ui/`.
+3. **Shared functions.** Replace the module's own `sizedTarget`, `dropTarget`, `restoreTargetAfter`, `keep…`, `errorOnce`, `failures`, `intersectRect`, `deepFreeze` and `clamp` with the kit's.
+4. **Changed calls.** `ui.finish(app, section)` takes no root. `ui.button(label, { icon, hint, cls })`. `kit.linkSliders(root)` → `kit.ui.finish(app, root)`.
+5. **`kit.form`.** Rebuild its rows with `ui.row` and `ui.range`, `ui.colour`, `ui.number`. `form.show` → `kit.showValue`.
+6. **Dimming.** Replace each toggle of `<p>-na`, `<p>-idle` and `<p>-na-section` with `kit.dim(el, reason, on)`.
+7. **Escaping.** Pass plain words and units. Markup goes through `kit.raw`.
+8. **Blank dropdowns and colours.** Give `createKit` an `i18n.defaultChoice`. Check that each reader treats a blank as the default, and that Reset puts a blank.
+9. **Limits.** Add `free: true` to each field that takes values past its slider.
+
+The Slow Doors, Penumbra and Wall Murals checklists below describe steps up to 2.0.0, with the paths and calls of their time.
 
 ## Slow Doors (prefix `sd`)
 
@@ -297,9 +311,9 @@ Already on the kit (`createKit({ prefix: "pwm", storeKey: `${MODULE_ID}.panel.co
 
 New to the kit (2026-11-16). It works in the **Wall Config window**, which Slow Doors (`sd`) and Wall Murals (`pwm`) already share, so it adds its own section and leaves the window to them.
 
-- [ ] `panel.js`: `export const kit = createKit({ prefix: "ewh", storeKey: `${MODULE_ID}.panel.collapsed` })`, importing `createKit` from `node_modules/panel-kit/kit.js` (the path from `panel.js`). Every class, stored key and style sheet then carries `ewh`.
+- [ ] `panel.js`: `export const kit = createKit({ prefix: "ewh", storeKey: `${MODULE_ID}.panel.collapsed` })`, importing `createKit` from `node_modules/panel-kit/components/index.js` (the path from `panel.js`). Every class, stored key and style sheet then carries `ewh`.
 - [ ] `kit.installStyles();` once, in the `init` hook.
-- [ ] **Its section in the wall sheet** (`renderWallConfig`, GM only if it writes flags): a `fieldset.ewh-section` with `data-ewh-key="ewh:main"`, built with the kit: `kit.ui.legend(…)` (an on/off box via `toggle`, with the wall's *effective* value, if it has one), rows with `kit.ui.row` / `ui.select` / `ui.number` / `ui.range`, `kit.ui.sub(…)` for sub-groups. Heights that run from low to very high: the weighted slider (`ui.range(…, { curve: { mid }, end: { at: "max", value: null, label } })` for a top that can be "none"). Then `kit.ui.finish(app, root, section)`.
+- [ ] **Its section in the wall sheet** (`renderWallConfig`, GM only if it writes flags): a `fieldset.ewh-section` with `data-ewh-key="ewh:main"`, built with the kit: `kit.ui.legend(…)` (an on/off box via `toggle`, with the wall's *effective* value, if it has one), rows with `kit.ui.row` / `ui.select` / `ui.number` / `ui.range`, `kit.ui.sub(…)` for sub-groups. Heights that run from low to very high: the weighted slider (`ui.range(…, { curve: { mid }, end: { at: "max", value: null, label } })` for a top that can be "none"). Then `kit.ui.finish(app, section)`.
 - [ ] **Don't run the whole-window helpers on the wall sheet:** no `kit.compact.hintsToTooltips`, `makeDialogCollapsibles`, `removeDuplicateSections`, `pinTop` or `pinFooter` there. Slow Doors already does them for that window; a second module doing them too would add a second (?) and a second arrow to Foundry's rows. Only `keepScroll` is shared: call `kit.keepScroll(app, root)` at the end of the render (one keeper per window, whichever module calls it).
 - [ ] **Placement:** put the section after Foundry's own height or restriction rows, without moving anyone else's sections. Slow Doors orders its own (Door Configuration, its height section, Door Animation, Slow Doors) and Wall Murals keeps itself last; re-check on later renders (a `MutationObserver` on the form, as they do), only ever moving your own section.
 - [ ] **If Slow Doors (or Wall Height) also shows a wall's heights:** settle which module owns them. The other dims its rows with `kit.handOver(subOrSection, "<who owns them now>")`, still usable, and gets control back when that's turned off. Ask the user before taking heights over.

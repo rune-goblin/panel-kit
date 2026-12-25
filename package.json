@@ -1,15 +1,23 @@
 {
   "name": "panel-kit",
-  "version": "2.0.1",
-  "description": "Panel kit: the compact config-panel look shared by Penumbra, Slow Doors, Wall Murals and Heightmaps; each module installs it as an npm dependency",
+  "version": "3.0.0",
+  "description": "Shared code (lib/, foundry/) and shared panel components (components/) for Penumbra, Slow Doors, Wall Murals and Heightmaps; each module installs it as an npm dependency",
   "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "gallery": "vite --open /gallery/index.html"
+  },
   "private": true,
   "license": "MIT",
   "files": [
-    "kit.js",
-    "preview.js",
-    "fx.js",
+    "lib",
+    "components",
+    "foundry",
     "README.md",
     "INSTALL.md"
-  ]
+  ],
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "vitest": "^4.1.12"
+  }
 }

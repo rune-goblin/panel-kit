@@ -1,0 +1,172 @@
+import { previewCss } from "./preview-css.js";
+import { KIT_REVISION, KIT_VERSION } from "./version.js";
+
+/** The kit's CSS for one prefix (injected by installStyles; also handy for tests). */
+export function kitCss(p) {
+  const s = `.${p}-section`;
+  const app = `.application.${p}-compact`;
+  return `
+/* Panel kit v${KIT_VERSION} (rev ${KIT_REVISION}) (${p}) */
+${s} { margin: var(--${p}-section-margin) 0 0; padding: 0.2rem 0.6rem 0.4rem; gap: 0.25rem; flex-shrink: 0; display: flex; flex-direction: column; }
+${s} > legend { font-size: var(--${p}-title-size); font-weight: 600; padding: 0 0.3rem; margin-left: var(--${p}-title-indent); line-height: var(--${p}-title-lh); cursor: pointer; user-select: none; }
+${s} .${p}-icon { margin-right: 0.35em; opacity: 0.8; }
+${s} .${p}-grid { display: grid; grid-template-columns: var(--${p}-label-w) minmax(0, 1fr); align-items: center; gap: var(--${p}-row-gap) 0.5rem; }
+${s} .${p}-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: var(--${p}-ctl-h); transition: opacity 120ms; }
+${s} .${p}-label { line-height: var(--${p}-ctl-h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; color: var(--${p}-label-colour, var(--color-form-label, inherit)); }
+${s} .${p}-row > select.${p}-span { height: var(--${p}-ctl-h); }
+${s} .${p}-row > :is(input:not([type="checkbox"]):not([type="range"]), select) { height: var(--${p}-ctl-h); padding-block: 0; }
+${s} .${p}-row > input[type="range"] { width: 100%; margin: 0; }
+${s} .${p}-row > input[type="checkbox"] { justify-self: start; margin: 0; }
+${s} .${p}-slide, ${s} .${p}-field { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+${s} .${p}-slide > .${p}-slider { flex: 1; min-width: 0; margin: 0; }
+${s} .${p}-slide > .${p}-slide-num { flex: 0 0 4.2em; width: 4.2em; height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
+${s} .${p}-field > input { flex: 1; min-width: 0; height: var(--${p}-ctl-h); padding-block: 0; }
+${s} .${p}-field > file-picker { flex: 1; min-width: 0; }
+${s} .${p}-slide > .${p}-slider { height: var(--${p}-ctl-h); }
+/* The look, for every module at once: set --panel-kit-<name> on :root; for one module, --<prefix>-<name>. */
+:root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-row-gap: var(--panel-kit-row-gap, 2px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 1px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-dim: var(--panel-kit-dim, 0.45); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); }
+${s} .${p}-slide > .${p}-unit, ${s} .${p}-field > .${p}-unit { flex: 0 0 var(--${p}-unit-w); width: var(--${p}-unit-w); text-align: left; overflow: visible; }
+${s} .${p}-readout, ${s} .${p}-unit { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
+${s} .${p}-slide > .${p}-end { flex: 0 0 auto; font-size: 0.85em; opacity: 0.7; white-space: nowrap; }
+${s} .${p}-row[hidden] { display: none; }
+${s} .${p}-note { margin: 0.15rem 0 0; font-size: 0.9em; opacity: var(--${p}-muted); line-height: 1.3; }
+${s} .${p}-note i { margin-right: 0.35em; }
+${s} .${p}-actions { display: flex; justify-content: flex-end; gap: 0.4rem; margin-top: 0.2rem; }
+${s} .${p}-actions button { flex: 0 0 auto; width: auto; height: var(--${p}-ctl-h); line-height: calc(var(--${p}-ctl-h) - 2px); padding: 0 0.6rem; margin: 0; }
+${s} .${p}-actions button i { margin-right: 0.35em; }
+.${p}-na { opacity: var(--${p}-dim); transition: opacity 120ms; }
+.${p}-na .${p}-na { opacity: 1; }
+${s}.${p}-na { opacity: 1; }
+${s}.${p}-na > :not(legend):not(.${p}-note) { opacity: var(--${p}-dim); }
+${s}.${p}-collapsed { padding-bottom: 0; border-bottom-color: transparent; border-left-color: transparent; border-right-color: transparent; }
+${s}.${p}-collapsed > :not(legend) { display: none !important; }
+${s}:first-child { margin-top: 0.1rem; }
+
+.${p}-chev:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
+${s} .${p}-field > input.${p}-swatch { flex: 0 0 2.2em; width: 2.2em; height: var(--${p}-ctl-h); padding: 0; }
+${s} .${p}-field > button { flex: 0 0 auto; width: auto; height: var(--${p}-ctl-h); line-height: 1; margin: 0; }
+${s} .${p}-note.${p}-note-warning { color: var(--color-level-warning, #e0a030); opacity: 1; }
+.${p}-chev { font-size: 0.7em; margin-right: 0.35em; transition: transform 120ms; vertical-align: 0.1em; }
+.${p}-collapsed > legend .${p}-chev, legend.${p}-collapsed .${p}-chev, .${p}-section-head.${p}-collapsed .${p}-chev, .${p}-sub-head.${p}-collapsed .${p}-chev { transform: rotate(-90deg); }
+/* Sub-groups (ui.sub), the legend's on/off box (ui.legend), handed-over parts (handOver). */
+${s} .${p}-sub { margin-top: 0.15rem; display: flex; flex-direction: column; gap: var(--${p}-row-gap); transition: opacity 120ms; }
+${s} .${p}-sub[hidden] { display: none !important; }
+${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 0.3em; font-size: var(--font-size-12, 12px); font-weight: 600; margin: 0.2rem 0 0; padding: 0 0 1px var(--${p}-sub-indent); border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
+${s} .${p}-sub-head > .${p}-help { margin-left: 0; }
+${s} .${p}-sub-note { margin-left: auto; font-weight: 400; font-size: 0.92em; opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+${s} .${p}-sub.${p}-collapsed > :not(.${p}-sub-head) { display: none !important; }
+${s}:is(.${p}-off, .${p}-na) .${p}-na, ${s} .${p}-sub.${p}-na .${p}-row.${p}-na, ${s} .${p}-sub.${p}-na .${p}-sub.${p}-na { opacity: 1; }   /* dimmed once, as a whole */
+${s} > legend:has(> .${p}-legend-toggle) { display: flex; align-items: center; gap: 0.35em; }
+${s} > legend > .${p}-legend-toggle { margin: 0; flex: 0 0 auto; }
+${s}.${p}-off > :not(legend):not(.${p}-sub) { opacity: var(--${p}-dim); transition: opacity 120ms; }
+/* A dimmed sub-group keeps its title brighter than its rows, so the title still reads at a glance. */
+${s} .${p}-sub.${p}-na, ${s}.${p}-off > .${p}-sub { opacity: 1; }
+${s} .${p}-sub.${p}-na > :not(.${p}-sub-head), ${s}.${p}-off > .${p}-sub > :not(.${p}-sub-head) { opacity: var(--${p}-dim); transition: opacity 120ms; }
+${s} .${p}-sub.${p}-na > .${p}-sub-head, ${s}.${p}-off > .${p}-sub > .${p}-sub-head { opacity: var(--${p}-muted); transition: opacity 120ms; }
+.${p}-handed > .${p}-grid { opacity: var(--${p}-dim); }
+.${p}-handed-note { margin: 0.1rem 0 0; font-size: 0.9em; font-style: italic; opacity: var(--${p}-muted); line-height: 1.3; }
+.${p}-help { font-size: 0.8em; margin-left: 0.3em; opacity: 0.55; cursor: help; }
+
+/* Game Settings (settings.compact): this module's rows: a title line, one line of description under it.
+   The kit owns the row's layout outright (a grid, its height from its content): Foundry v14 holds its rows to one
+   line's height, so a second line spilled into the next row. Tripled class: above Foundry's own page rules.
+   The spacing is !important. Something in the settings window (Foundry's or another module's rules, applied
+   after the first click) took the rows back to Foundry's spacing, so the page changed as soon as it was touched. */
+.form-group.${p}-setting.${p}-setting.${p}-setting { --input-height: var(--${p}-ctl-h) !important; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; grid-auto-rows: auto; column-gap: 0.5rem !important; row-gap: 0 !important; gap: 0 0.5rem !important; align-items: center; height: auto !important; max-height: none !important; min-height: var(--${p}-ctl-h) !important; margin: 0 !important; padding: 0 !important; overflow: visible; line-height: normal; }
+.form-group.${p}-setting.${p}-setting.${p}-setting > label { grid-column: 1; grid-row: 1; display: flex; align-items: baseline; min-width: 0; margin: 0 !important; padding: 0 !important; min-height: 0 !important; line-height: var(--${p}-ctl-h) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.form-group.${p}-setting.${p}-setting.${p}-setting > :not(label):not(p.hint) { grid-column: 2; grid-row: 1; min-width: 0; margin-block: 0 !important; min-height: 0 !important; }
+.form-group.${p}-setting > label > .${p}-help { flex: 0 0 auto; }
+.form-group.${p}-setting.${p}-setting.${p}-setting > p.hint.${p}-setting-short { grid-column: 1 / -1; grid-row: 2; display: block; position: static; min-width: 0; height: auto; margin: var(--${p}-setting-line-gap) 0 0 !important; padding: 0 !important; line-height: 1.25 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.form-group.${p}-setting.${p}-setting.${p}-setting > p.hint.${p}-hint-tip, .form-group.${p}-setting p.hint.${p}-hint-tip { display: none; }
+.form-group.${p}-setting :is(input:not([type="checkbox"]):not([type="range"]), select:not([multiple])) { height: var(--${p}-ctl-h); padding-block: 0; }
+/* Between settings: on a page holding only this module's rows. (Doubled class: above Foundry's own page rules.) */
+.${p}-settings-page.${p}-settings-page { row-gap: var(--${p}-setting-gap) !important; gap: var(--${p}-setting-gap) !important; }
+.${p}-help:hover { opacity: 1; }
+/* A setting that tunes the one above it sits in a little; X / Y pairs with a link button. */
+${s} .${p}-row.${p}-row-sub > .${p}-label, .${p}-row.${p}-row-sub > .${p}-label { padding-left: var(--${p}-sub-indent); }
+.${p}-pair { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.${p}-pair > input { flex: 1 1 0; min-width: 0; width: 100%; height: var(--${p}-ctl-h); padding-block: 0; text-align: center; }
+.${p}-pair > .${p}-axis { flex: 0 0 auto; opacity: 0.7; font-size: 0.9em; }
+.${p}-pair > .${p}-link { flex: 0 0 26px; width: 26px; height: var(--${p}-ctl-h); padding: 0; margin: 0; line-height: 1; }
+.${p}-pair > .${p}-link[aria-pressed="false"] { opacity: 0.45; }
+
+${app} .window-content { padding: 0.5rem 0.75rem; gap: var(--${p}-section-gap); overflow-y: auto; }
+${app} .window-content > form, ${app} .standard-form, ${app} .window-content > .standard-form > * { gap: var(--${p}-section-gap); }
+${app} fieldset { margin: var(--${p}-section-margin) 0 0; padding: 0.2rem 0.6rem 0.4rem; gap: 0.2rem; }
+${app} fieldset > legend, ${app} .${p}-section-head { font-size: var(--${p}-title-size); font-weight: 600; padding: 0 0.3rem; margin: 0; line-height: var(--${p}-title-lh); cursor: pointer; user-select: none; }
+${app} fieldset > legend { margin-left: var(--${p}-title-indent); }
+${app} fieldset > legend:not([data-${p}-collapse]) { cursor: default; }
+${app} .window-content :is(h2, h3, h4).${p}-section-head { font-size: var(--${p}-title-size); font-family: inherit; margin: 0.35rem 0 0.1rem; padding: 0 0 1px; border-bottom-width: 1px; line-height: 1.4; }
+${app} .window-content p { margin: 0; }
+${app} fieldset.${p}-collapsed { padding-bottom: 0; border-bottom-color: transparent; border-left-color: transparent; border-right-color: transparent; }
+${app} fieldset.${p}-collapsed > :not(legend), ${app} .${p}-hidden-by-header { display: none !important; }
+${app} .form-group { margin: 0; padding: 0; gap: 0.5rem; line-height: 1.2; min-height: 0; transition: opacity 120ms; }
+${app} { --input-height: var(--${p}-ctl-h); }
+${app} .window-content .tab.active { row-gap: var(--${p}-section-gap); gap: var(--${p}-section-gap); }
+${app} .window-content fieldset { row-gap: var(--${p}-row-gap); gap: var(--${p}-row-gap); }
+${app} .window-content .tab.active > * + .form-group, ${app} fieldset > .form-group + .form-group { margin-top: 0; }
+${app} .form-group :is(input:not([type="checkbox"]):not([type="range"]), select:not([multiple])) { height: var(--input-height); }
+${app} .form-group :is(input:not([type="checkbox"]):not([type="range"]), select:not([multiple])) { padding-block: 0; }
+${app} .form-group { min-height: var(--input-height); }
+${app} .window-content :is(fieldset, .form-group, ${s}, .tab) { flex-shrink: 0; }
+${app} .form-group > label { line-height: var(--input-height); }
+${app} .form-group .form-fields { gap: 0.3rem; }
+/* One control column: Foundry's labels take the kit's label width, so its boxes, sliders and tick boxes start where the kit's do. */
+${app} .form-group:not(.stacked) > label { flex: 0 0 var(--${p}-label-w); max-width: var(--${p}-label-w); min-width: 0; }
+${app} .form-group:not(.stacked) > .form-fields { flex: 1 1 0; min-width: 0; }
+${app} .form-group:not(.stacked) > .form-fields:has(> input[type="checkbox"]:only-child) { justify-content: flex-start; }
+${app} .form-group:not(.stacked) > .form-fields > input[type="checkbox"]:only-child,
+${app} .form-group:not(.stacked) > input[type="checkbox"] { flex: 0 0 auto; margin: 0; }
+${app} .form-group:not(.stacked) > label + input[type="checkbox"] { margin-right: auto; }
+${app} .form-group .form-fields > input[type="number"], ${app} .form-group .form-fields range-picker > input[type="number"] { margin-right: calc(var(--${p}-unit-w) + 0.4rem); }
+${app} p.hint.${p}-hint-tip { display: none; }
+
+/* Pinned footer (compact.pinFooter): the submit row stays at the bottom while the rest scrolls under it. */
+.application.${p}-pinned-footer .window-content > :is(footer, .form-footer) {
+  position: sticky; bottom: calc(-1 * var(--${p}-pad-bottom, 8px)); z-index: 2; flex-shrink: 0;
+  margin: 0 calc(-1 * var(--${p}-pad-x, 12px)) calc(-1 * var(--${p}-pad-bottom, 8px));
+  padding: 0.4rem var(--${p}-pad-x, 12px) var(--${p}-pad-bottom, 8px);
+  background: var(--${p}-window-bg, var(--${p}-footer-bg, var(--${p}-surface)));
+  border-top: 1px solid var(--${p}-line);
+}
+/* Pinned top block (compact.pinTop): one sticky block over the scroller's top and side padding, in whole pixels. */
+.application.${p}-pinned-top .${p}-pin-top {
+  position: sticky; top: calc(-1 * var(--${p}-pad-top, 0px)); z-index: 3; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: var(--${p}-section-gap);
+  margin: calc(-1 * var(--${p}-pad-top, 0px)) calc(-1 * var(--${p}-pad-x, 0px)) 0;
+  padding: var(--${p}-pad-top, 0px) var(--${p}-pad-x, 0px) 0;
+  background: var(--${p}-window-bg, var(--${p}-footer-bg, var(--${p}-surface)));
+  /* Belt and braces over the scroller's top padding (a scroller whose padding wasn't measured): a shadow in the window colour. */
+  box-shadow: 0 calc(-1 * var(--${p}-pad-top, 8px)) 0 0 var(--${p}-window-bg, var(--${p}-footer-bg, var(--${p}-surface)));
+}
+.application.${p}-pinned-top .${p}-pin-top > :is(nav, fieldset, .form-group, .${p}-section) { position: static; margin: 0; }
+/* The scroll bar's room is always kept: no narrowing (and no jump of pinned parts) when one appears. */
+.application:is(.${p}-pinned-top, .${p}-pinned-footer) .window-content { scrollbar-gutter: stable; }
+
+/* Footer switch (footerSwitch): a labelled checkbox beside the submit button. */
+.${p}-footer-row { display: flex; align-items: center; gap: 0.4rem; }
+.${p}-footer-row > button[type="submit"] { flex: 1; }
+.${p}-footer-switch { display: inline-flex; align-items: center; gap: 0.3rem; flex: 0 0 auto; white-space: nowrap; margin: 0 0.5rem 0 0; cursor: pointer; }
+.${p}-footer-switch input { margin: 0; }
+.${p}-footer-switch[hidden] { display: none; }
+
+/* Weighted slider (ui.range with curve / zeroAt / end, and kit.weighted on a Foundry row). */
+.${p}-wslide, .${p}-weighted-fields { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+/* (Parent + element in the selectors: Foundry's own .form-fields input rules would otherwise stretch the box.) */
+:is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wslider { flex: 1; min-width: 0; margin: 0; height: var(--${p}-ctl-h); }
+:is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wbox { flex: 0 0 4.2em; width: 4.2em; min-width: 0; height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
+:is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wbox.${p}-wbox-wide { flex-basis: 5.5em; width: 5.5em; }
+.${p}-wslide > .${p}-unit, .${p}-weighted-fields > .${p}-wunit { flex: 0 0 var(--${p}-unit-w); width: var(--${p}-unit-w); text-align: left; overflow: visible; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
+.${p}-wvalue[hidden], .${p}-weighted-fields > input[hidden] { display: none !important; }
+
+.${p}-field-menu { position: fixed; z-index: 10000; min-width: 15rem; max-width: 24rem; padding: 0.25rem 0;
+  background: var(--${p}-surface); color: var(--color-text-light-highlight, #f0f0e0);
+  border: 1px solid var(--color-cool-3, #555); border-radius: 6px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5); font-size: var(--font-size-13, 13px); }
+.${p}-field-menu .${p}-menu-info { padding: 0.2rem 0.7rem 0.3rem; opacity: 0.6; font-style: italic; border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 0.15rem; }
+.${p}-field-menu button { display: flex; align-items: center; gap: 0.5rem; width: 100%; height: auto; margin: 0; padding: 0.3rem 0.7rem;
+  background: none; border: none; border-radius: 0; color: inherit; text-align: left; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.${p}-field-menu button i { width: 1rem; text-align: center; opacity: 0.8; flex: 0 0 1rem; }
+.${p}-field-menu button:hover:not([disabled]) { background: rgba(255, 255, 255, 0.1); }
+.${p}-field-menu button[disabled] { opacity: 0.35; cursor: default; }
+${previewCss(p)}`;
+}
