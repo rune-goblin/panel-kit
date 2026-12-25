@@ -134,9 +134,9 @@ export const foldCss = p => {
 .${p}-chev:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
 .${p}-collapsed > legend .${p}-chev, legend.${p}-collapsed .${p}-chev, .${p}-section-head.${p}-collapsed .${p}-chev, .${p}-sub-head.${p}-collapsed .${p}-chev { transform: rotate(-90deg); }
 /* A box that folds: the chevron stands in its top left corner and the left edge runs down from it (drawn apart, so it starts below the chevron, and round the bottom corner). Folded, it is its title and a straight line. */
-${box} { position: relative; margin-top: 4px; margin-left: 6px; padding-left: 17px; border-left-width: 0; border-top-left-radius: 0; }
+${box} { position: relative; margin-top: 4px; margin-left: 6px; padding-left: 11px; border-left-width: 0; border-top-left-radius: 0; }
 ${box}::before { content: ""; position: absolute; left: 0; top: 5px; bottom: -2px; width: 12px; box-sizing: border-box; border: inherit; border-width: 0 0 2px 2px; border-bottom-left-radius: inherit; pointer-events: none; }
-${box} > legend { margin-left: -23px; padding-left: 0; }
+${box} > legend { margin-left: -17px; padding-left: 0; }
 ${box} > legend > .${p}-chev { width: 13px; margin-right: 5px; text-align: center; }
 ${box} > legend:has(> .${p}-legend-toggle) > .${p}-chev { margin-right: 0; }   /* that legend has a gap of its own */
 ${box}.${p}-collapsed { padding-block: 0; border-radius: 0; border-right-color: transparent; border-bottom-color: transparent; }
