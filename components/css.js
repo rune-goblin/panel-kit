@@ -49,10 +49,11 @@ ${s} .${p}-note.${p}-note-warning { color: var(--color-level-warning, #e0a030); 
 ${foldCss(p)}/* Sub-groups (ui.sub), the legend's on/off box (ui.legend), handed-over parts (handOver). */
 ${s} .${p}-sub { display: flex; flex-direction: column; gap: var(--${p}-row-gap); transition: opacity 120ms; }
 ${s} .${p}-sub[hidden] { display: none !important; }
-${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 4px; font-size: inherit; font-weight: inherit; margin: 8px 0 calc(var(--${p}-group-gap) - var(--${p}-row-gap)); padding: 0 0 1px; border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
+${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 4px; font-size: inherit; font-weight: inherit; margin: 0; cursor: pointer; user-select: none; }
 ${s} .${p}-sub-head > .${p}-help { margin-left: 0; }
-${s} > .${p}-sub.${p}-collapsed + .${p}-sub > .${p}-sub-head { margin-top: var(--${p}-group-gap); }   /* folded groups read as a list */
-${s} > legend + .${p}-sub > .${p}-sub-head { margin-top: 0; }
+${s} :not(legend) + .${p}-sub { margin-top: calc(var(--${p}-group-gap) + 5px - var(--${p}-row-gap)); }
+${s} :is(.${p}-sub, .${p}-row, .${p}-grid) + .${p}-sub { padding-top: calc(var(--${p}-group-gap) + 5px); border-top: 1px solid var(--${p}-line); }
+${s} .${p}-sub.${p}-collapsed + .${p}-sub { margin-top: calc(var(--${p}-group-gap) + 2px - var(--${p}-row-gap)); padding-top: calc(var(--${p}-group-gap) + 2px); }   /* folded groups read as a list */
 .application[class*="-compact"] { --${p}-group-gap: var(--panel-kit-group-gap, 2px); }   /* whichever module made the window compact */
 /* A row with rows of its own under it, and the row after them, stand clear of what is above. */
 ${s} .${p}-row:not(.${p}-row-sub, :first-child):is(:has(+ .${p}-row-sub), .${p}-row-sub + *) { margin-top: var(--${p}-group-gap); }
