@@ -2,9 +2,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
-const read = folder => readdirSync(new URL(`../${folder}/`, import.meta.url)).map(name => [`${folder}/${name}`, readFileSync(new URL(`../${folder}/${name}`, import.meta.url), "utf8")]);
+const read = folder => readdirSync(new URL(`../${folder}/`, import.meta.url)).filter(name => !name.endsWith(".d.ts")).map(name => [`${folder}/${name}`, readFileSync(new URL(`../${folder}/${name}`, import.meta.url), "utf8")]);
 const bare = code => code.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
-const importsOf = code => [...code.matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)].map(([, path]) => path);
+const importsOf = code => [...bare(code).matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)].map(([, path]) => path);
 
 test("lib imports only from lib", () => {
   const out = read("lib").flatMap(([file, code]) => importsOf(code).filter(path => !/^\.\/[\w-]+\.js$/.test(path)).map(path => `${file} -> ${path}`));
@@ -21,12 +21,16 @@ test("lib loads without a page", async () => {
   for (const [file] of read("lib")) await import(`../${file}`);
 });
 
-test("components import only from components and lib", () => {
-  const out = read("components").flatMap(([file, code]) => importsOf(code).filter(path => !/^\.\/[\w-]+\.js$|^\.\.\/lib\/[\w-]+\.js$/.test(path)).map(path => `${file} -> ${path}`));
-  expect(out).toEqual([]);
-});
+/** What each folder may import, itself aside. They stand in this order, from the bottom up. */
+const MAY_IMPORT = {
+  foundry: ["lib"],
+  session: ["lib", "foundry"],
+  host: ["lib", "foundry", "session"],
+  components: ["lib"]
+};
 
-test("foundry imports only from foundry and lib", () => {
-  const out = read("foundry").flatMap(([file, code]) => importsOf(code).filter(path => !/^\.\/[\w-]+\.js$|^\.\.\/lib\/[\w-]+\.js$/.test(path)).map(path => `${file} -> ${path}`));
+test.each(Object.entries(MAY_IMPORT))("%s imports only from itself and the folders below it", (folder, below) => {
+  const allowed = new RegExp(`^(\\./|\\.\\./(${below.join("|")})/)[\\w-]+\\.js$`);
+  const out = read(folder).flatMap(([file, code]) => importsOf(code).filter(path => !allowed.test(path)).map(path => `${file} -> ${path}`));
   expect(out).toEqual([]);
 });

@@ -5,19 +5,23 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
+    "typecheck": "tsc --checkJs --strict --noEmit -p tsconfig.json",
     "gallery": "vite --open /gallery/index.html"
   },
   "private": true,
   "license": "MIT",
   "files": [
     "lib",
-    "components",
     "foundry",
+    "session",
+    "host",
+    "components",
     "README.md",
     "INSTALL.md"
   ],
   "devDependencies": {
     "jsdom": "^29.1.1",
+    "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   }
 }

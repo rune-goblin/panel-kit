@@ -2,11 +2,11 @@
 
 Step 1 of `docs/plans/panel-kit-4.md`. Three interfaces, approved by Mark on 2026-12-25 as revised after the follow-up review. A change to any of them needs his word.
 
-- `schema.d.ts`: a module's settings, as stored and as shown. Pure data and functions, for the kit's `lib/`.
-- `session.d.ts`: the one live editing behaviour of a wall or light window.
-- `host.d.ts`: sections, places, field handles, and the registry through which copies of the kit share one host.
+- `lib/schema.d.ts`: a module's settings, as stored and as shown. Pure data and functions, for the kit's `lib/`.
+- `session/session.d.ts`: the one live editing behaviour of a wall or light window.
+- `host/host.d.ts`: sections, places, field handles, and the registry through which copies of the kit share one host.
 
-They sit here until step 2 moves each beside its code. The kit's boundary test imports every file in `lib/`, so a `.d.ts` there would fail it today. `tsc --noEmit --strict` passes on all three.
+Each sits beside its code. `npm run typecheck` holds the code to them with `tsc --checkJs --strict`. The code beside a contract takes another file name (`lib/settings.js`, `session/index.js`, `host/index.js`), because `tsc` drops a `.js` file whose `.d.ts` has the same name.
 
 ## Check against the modules
 

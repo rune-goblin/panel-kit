@@ -1,5 +1,5 @@
-import type { Schema } from "./schema";
-import type { Session, Store } from "./session";
+import type { Schema } from "../lib/schema";
+import type { Session, Store } from "../session/session";
 
 export type WindowKind = "wall" | "light";
 
