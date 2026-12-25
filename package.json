@@ -7,6 +7,7 @@
     "test": "vitest run",
     "typecheck": "tsc --checkJs --strict --noEmit -p tsconfig.json",
     "test:e2e": "cd test/fixture && playwright test",
+    "test:mix": "node test/mix/run.js",
     "guide": "cd test/fixture && foundry-test guide test/scenes/live-editing-check-macro.js",
     "guide:stop": "cd test/fixture && foundry-test stop",
     "gallery": "vite --open /gallery/index.html"

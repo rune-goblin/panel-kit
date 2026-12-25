@@ -66,6 +66,8 @@ hosts().of(app)?.field("flags.wall-profile.top").lock("mural", "Set by the image
 
 `npm run test:e2e` runs the host in a real Foundry, with the fixture module in `test/fixture/`. `npm run guide` opens its guided test, and `npm run guide:stop` stops that Foundry.
 
+`npm run test:mix` runs the sibling modules' wall window in every mix of old and new releases, in both load orders, with a Foundry for each mix. `npm run test:mix -- old-slow-doors` runs one. `test/mix/pairings.js` lists the mixes and pins the old releases.
+
 ## Shared code
 
 | File | Exports |
@@ -318,7 +320,7 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
 - 4.0.0: one host and one editing session for the wall and light windows. The components are those of 3.0.0, unchanged.
   - **New:** `host/`, `session/`, `lib/settings.js` (`defineSchema`, `shownFacts`, `storedValue`), `lib/paths.js`, `foundry/operators.js`.
-  - **Tools:** `npm run typecheck`, `npm run test:e2e`, `npm run guide`.
+  - **Tools:** `npm run typecheck`, `npm run test:e2e`, `npm run test:mix`, `npm run guide`.
 - 3.0.0 (2026-12-25; the tag 2.2.0 holds the same code): shared code and shared components stand apart. Files move and calls change, so a module follows `INSTALL.md` before it takes this tag.
   - **Folders:** `lib/`, `foundry/` and `components/`. `kit.js` is `components/index.js`, `fx.js` is `lib/motion.js`, and `FX_FIELDS` is in `components/motion-fields.js`. `FX_TEXT` is gone.
   - **Shared code from the modules:** render textures and container order, failure reports, `numberOr`, `clamp`, `intersectRect`, `deepFreeze`. Snapping moved from `kit.preview` to `lib/snap.js`.

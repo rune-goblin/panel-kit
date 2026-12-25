@@ -1,0 +1,7 @@
+{
+  "id": "panel-kit-mix",
+  "title": "Panel Kit Mix",
+  "description": "Stands beside a mix of old and new releases, so the test tool has a module of its own to turn on.",
+  "version": "4.0.0",
+  "compatibility": { "minimum": "14", "verified": "14" }
+}

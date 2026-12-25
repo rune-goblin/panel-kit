@@ -136,4 +136,4 @@ Read in Foundry 14.371's client code (`client/applications/api/document-sheet.mj
 - **No Penumbra, or another module's light sheet registered:** Foundry's own saving. The session is not live, and Wall Profile's Range Top sits in Foundry's window as it does today.
 
 ### Tests
-Each pairing above, in both load orders: the sections' order, and one write per change.
+Each pairing above, in both load orders: the sections' order, and one write per change. `npm run test:mix` runs them (`test/mix/`). The pairings with a new Penumbra wait for its release on the host.
