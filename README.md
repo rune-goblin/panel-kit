@@ -1,4 +1,4 @@
-# Panel kit (v2, revision 2.2.0)
+# Panel kit (v3, revision 3.0.0)
 
 The code that Penumbra (`pn`), Slow Doors (`sd`), Wall Murals (`wm`) and Heightmaps (`hm`) share. It has three folders:
 
@@ -14,7 +14,7 @@ The code that Penumbra (`pn`), Slow Doors (`sd`), Wall Murals (`wm`) and Heightm
 
 **Installing or updating it in a module: follow `INSTALL.md`** (a checklist per module, safe to run at any time).
 
-- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module lists it in `dependencies` in its `package.json`: `"panel-kit": "github:rune-goblin/panel-kit#2.2.0"`. `npm install` fetches that tag from GitHub into `node_modules/panel-kit/`; there's no npm account or registry.
+- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module lists it in `dependencies` in its `package.json`: `"panel-kit": "github:rune-goblin/panel-kit#3.0.0"`. `npm install` fetches that tag from GitHub into `node_modules/panel-kit/`; there's no npm account or registry.
 - The module imports the kit from `node_modules/panel-kit/` by relative path (Foundry loads modules in the browser, which can't resolve a bare `"panel-kit"`). Its release zip carries `node_modules/panel-kit/`, so users install nothing extra and every module still works on its own.
 - Never edit the kit inside a module. Change it here, run `npm test`, look at `npm run gallery` (every component on one page), tag it, then raise the tag in each module's `package.json`.
 - Nothing is global. Every class, localStorage key and injected style sheet carries the module's own **prefix** (`pn` Penumbra, `sd` Slow Doors, `hm` Heightmaps). Two modules carrying different kit versions therefore never fight. That's why the CSS lives in `components/css.js` (`kitCss(prefix)`) and is injected per prefix, instead of a static `.css` file.
@@ -291,7 +291,7 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
-- 2.2.0 (2026-12-25): shared code and shared components stand apart. Files move and calls change, so a module follows `INSTALL.md` before it takes this tag.
+- 3.0.0 (2026-12-25; the tag 2.2.0 holds the same code): shared code and shared components stand apart. Files move and calls change, so a module follows `INSTALL.md` before it takes this tag.
   - **Folders:** `lib/`, `foundry/` and `components/`. `kit.js` is `components/index.js`, `fx.js` is `lib/motion.js`, and `FX_FIELDS` is in `components/motion-fields.js`. `FX_TEXT` is gone.
   - **Shared code from the modules:** render textures and container order, failure reports, `numberOr`, `clamp`, `intersectRect`, `deepFreeze`. Snapping moved from `kit.preview` to `lib/snap.js`.
   - **One row system:** `kit.form` is gone. New: `ui.section`, `grid`, `checkbox`, `text`, `colour`, `file`, `note`, `actions`; `rows.fields` takes `tick` and `file`.
@@ -329,4 +329,4 @@ Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revisio
 - 1.2 (2026-10-18): one height for every box and select (22px; core's too, through --input-height) and one gap between rows (3px); 1.1's 19px number boxes were too small.
 - 1.1 (2026-10-18): number boxes 19px (core's in compact sheets too); titles a point larger and indented; labels in core's label colour, every word capitalised; (?) tooltips after 150 ms; one-row fieldsets not collapsible; `compact.pinFooter`.
 
-`KIT_VERSION` is 2. If a change ever breaks markup or class names, bump it. Each module keeps working with whichever tag its `package.json` pins.
+`KIT_VERSION` is 3. If a change ever breaks markup or class names, bump it. Each module keeps working with whichever tag its `package.json` pins.
