@@ -20,7 +20,7 @@ const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slic
 
 /**
  * One open window's live edits. Beyond the contract, the host that made it calls `watch`, `learn`, `leaveOut`,
- * `updated`, `mapMoved`, `suspend`, `redrawn`, `submit` and `close`.
+ * `updated`, `mapMoved`, `isTyping`, `suspend`, `redrawn`, `submit` and `close`.
  * @implements {Session}
  */
 export class LiveSession {
@@ -96,6 +96,9 @@ export class LiveSession {
   edited(name) {
     return [this.#edits, this.#drags, this.#waiting, this.#drafts].some(names => (name === undefined ? names.size > 0 : names.has(name)));
   }
+
+  /** Whether the user is in the middle of an edit there. @param {string} name */
+  isTyping(name) { return this.#typing.has(name); }
 
   /** @param {string} name @param {unknown} value @param {Phase} [phase] */
   set(name, value, phase = "change") {
@@ -464,7 +467,7 @@ export class LiveSession {
     if (this.state !== "open") return;
     for (const [name, value] of Object.entries(values)) {
       const saved = this.get(name), previous = this.#onMap.has(name) ? this.#onMap.get(name) : saved;
-      if (this.#isBusy(name) || same(previous, value)) continue;
+      if (this.#isBusy(name) || this.#sending.has(name) || same(previous, value)) continue;
       if (same(saved, value)) this.#onMap.delete(name); else this.#onMap.set(name, value);
       this.#show(name, value, "input");
       this.#tell({ name, value, previous, phase: "input", origin: "map" });
