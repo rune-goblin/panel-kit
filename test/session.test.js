@@ -590,3 +590,21 @@ test("a deleted document takes no write", async () => {
   await session.close();
   expect(doc.writes).toHaveLength(1);
 });
+
+test("8 submission: a hidden input that a script changed is sent, and one left as it was drawn is not", async () => {
+  const { form, field, session, doc } = openWindow({ html: `<input type="hidden" name="flags.tagger.tags" value="old"><input type="hidden" name="flags.mod.role" value="source">` });
+  const formData = tags => ({ flags: { tagger: { tags }, mod: { role: "source" } } });
+  field("flags.tagger.tags").value = "drawn";
+  await moment();
+  expect(session.submitData(formData("drawn"))).toEqual({});
+  field("flags.tagger.tags").value = "drawn,lamp";
+  expect(session.submitData(formData("drawn,lamp"))).toEqual({ flags: { tagger: { tags: "drawn,lamp" } } });
+  session.redrawn();
+  await moment();
+  expect(session.submitData(formData("drawn,lamp"))).toEqual({ flags: { tagger: { tags: "drawn,lamp" } } });
+  form.innerHTML = `<input type="hidden" name="flags.tagger.tags" value="again">`;
+  session.redrawn();
+  await moment();
+  expect(session.submitData({ flags: { tagger: { tags: "again" } } })).toEqual({});
+  expect(doc.writes).toEqual([]);
+});

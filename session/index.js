@@ -61,6 +61,7 @@ export class LiveSession {
   #suspended = false;
   /** Fields to show again once the window is back in the page. @type {Set<string>} */ #stale = new Set();
   /** Fields being set from code, whose events are not the user's. @type {Set<Field>} */ #quiet = new Set();
+  /** What each hidden input was drawn with. A script that sets one sends no event. @type {WeakMap<Field, unknown>} */ #hidden = new WeakMap();
   /** @type {WeakSet<Event>} */ #seen = new WeakSet();
   #ends = new AbortController();
 
@@ -157,6 +158,16 @@ export class LiveSession {
   watch(root) {
     this.#root = root;
     this.#listen(root, this.#ends.signal);
+    this.#noteHidden();
+  }
+
+  /** Other modules draw theirs in the same render hook, so the note waits until every listener has run. */
+  #noteHidden() {
+    queueMicrotask(() => { for (const el of this.#root ? namedFields(this.#root) : []) if (el.type === "hidden" && !this.#hidden.has(el)) this.#hidden.set(el, el.value); });
+  }
+  /** @param {string} name */
+  #setByScript(name) {
+    return !!this.#root && fieldsNamed(this.#root, name).some(el => this.#hidden.has(el) && el.value !== this.#hidden.get(el));
   }
 
   /** @param {HTMLElement} root */
@@ -234,6 +245,7 @@ export class LiveSession {
     this.#quiet.add(el);
     try {
       const changed = putValue(el, value);
+      if (this.#hidden.has(el)) this.#hidden.set(el, el.value);
       if (changed ? firesItself(el) : !always) return;
       for (const type of events) el.dispatchEvent(new Event(type, { bubbles: true }));
     } finally { this.#quiet.delete(el); }
@@ -536,6 +548,7 @@ export class LiveSession {
     this.#stale.clear();
     this.#markWaiting();
     this.#settle();
+    this.#noteHidden();
   }
 
   /* ---------- Update and close ---------- */
@@ -549,7 +562,7 @@ export class LiveSession {
     /** @type {Map<string, unknown>} */
     const throughStores = new Map();
     for (const name of new Set([...shown, ...stored, ...this.#leftOut.keys()])) {
-      const passes = this.edited(name) && !this.#leftOut.has(name), store = this.#source.storeOf(name);
+      const passes = (this.edited(name) || this.#setByScript(name)) && !this.#leftOut.has(name), store = this.#source.storeOf(name);
       if (passes && !store) continue;
       const given = getPath(data, name);
       if (passes) throughStores.set(name, given === undefined ? this.#shownValue(name) : given);
