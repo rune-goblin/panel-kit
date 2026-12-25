@@ -112,3 +112,14 @@ test("the module's settings become a title and a line, and others stay", () => {
   expect([row.querySelector(".pk-setting-short").textContent, row.querySelector(".pk-help").dataset.tooltip]).toEqual(["Short words.", "Short words. And the rest."]);
   expect(root.querySelectorAll(".pk-setting").length).toBe(1);
 });
+
+test("pinned parts take the window's solid colour, or the picture behind a window without one, and follow a change of theme", () => {
+  const look = () => ["window-image", "window-bg", "footer-bg"].map(name => win.style.getPropertyValue(`--pk-${name}`));
+  win.style.backgroundImage = 'url("paper.jpg")';
+  kit.compact.pinFooter(form);
+  const paper = look();
+  win.style.backgroundImage = "none";
+  win.style.backgroundColor = "rgb(11, 10, 19)";
+  kit.compact.pinFooter(form);
+  expect([paper[0].includes("paper.jpg"), paper.slice(1), look()]).toEqual([true, ["transparent", "transparent"], ["", "rgb(11, 10, 19)", "rgb(11, 10, 19)"]]);
+});

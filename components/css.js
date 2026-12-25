@@ -26,7 +26,7 @@ ${s} .${p}-field > file-picker { flex: 1; min-width: 0; }
 ${s} .${p}-slide > .${p}-slider { height: var(--${p}-ctl-h); }
 /* The look, for every module at once: set --panel-kit-<name> on :root; for one module, --<prefix>-<name>. */
 :root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-num-w: var(--panel-kit-num-w, calc(4.2em + 0.4rem + var(--${p}-unit-w))); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-dial-size: var(--panel-kit-dial-size, calc(2 * var(--${p}-ctl-h) + var(--${p}-row-gap) - 4px)); --${p}-row-gap: var(--panel-kit-row-gap, 2px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 1px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-dim: var(--panel-kit-dim, 0.45); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); }
-${s} .${p}-readout, ${s} .${p}-unit { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
+${s} .${p}-readout { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
 ${s} .${p}-slide > .${p}-end { flex: 0 0 auto; font-size: 0.85em; opacity: 0.7; white-space: nowrap; }
 ${s} .${p}-row[hidden] { display: none; }
 ${s} .${p}-note { margin: 0.15rem 0 0; font-size: 0.9em; opacity: var(--${p}-muted); line-height: 1.3; }
@@ -50,7 +50,7 @@ ${s} .${p}-sub { margin-top: 0.15rem; display: flex; flex-direction: column; gap
 ${s} .${p}-sub[hidden] { display: none !important; }
 ${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 0.3em; font-size: var(--font-size-12, 12px); font-weight: 600; margin: 0.2rem 0 0; padding: 0 0 1px var(--${p}-sub-indent); border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
 ${s} .${p}-sub-head > .${p}-help { margin-left: 0; }
-${s} .${p}-sub-note { margin-left: auto; font-weight: 400; font-size: 0.92em; opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+${s} .${p}-sub-note { margin-left: auto; font-weight: 400; font-size: 0.92em; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 ${s} .${p}-sub.${p}-collapsed > :not(.${p}-sub-head) { display: none !important; }
 ${s}:is(.${p}-off, .${p}-na) .${p}-na, ${s} .${p}-sub.${p}-na .${p}-row.${p}-na, ${s} .${p}-sub.${p}-na .${p}-sub.${p}-na { opacity: 1; }   /* dimmed once, as a whole */
 ${s} > legend:has(> .${p}-legend-toggle) { display: flex; align-items: center; gap: 0.35em; }
@@ -85,7 +85,7 @@ ${s} .${p}-row.${p}-row-sub > .${p}-label, .${p}-row.${p}-row-sub > .${p}-label 
 .${p}-pair > input { flex: 1 1 0; min-width: 0; width: 100%; height: var(--${p}-ctl-h); padding-block: 0; text-align: center; }
 .${p}-pair > .${p}-axis { flex: 0 0 auto; opacity: 0.7; font-size: 0.9em; }
 .${p}-pair > .${p}-link { flex: 0 0 26px; width: 26px; height: var(--${p}-ctl-h); padding: 0; margin: 0; line-height: 1; }
-.${p}-pair > .${p}-link[aria-pressed="false"] { opacity: 0.45; }
+.${p}-pair > .${p}-link[aria-pressed="false"] { opacity: 0.6; }
 
 ${app} .window-content { padding: 0.5rem 0.75rem; gap: var(--${p}-section-gap); overflow-y: auto; }
 ${app} .window-content > form, ${app} .standard-form, ${app} .window-content > .standard-form > * { gap: var(--${p}-section-gap); }
@@ -122,7 +122,7 @@ ${app} p.hint.${p}-hint-tip { display: none; }
   position: sticky; bottom: calc(-1 * var(--${p}-pad-bottom, 8px)); z-index: 2; flex-shrink: 0;
   margin: 0 calc(-1 * var(--${p}-pad-x, 12px)) calc(-1 * var(--${p}-pad-bottom, 8px));
   padding: 0.4rem var(--${p}-pad-x, 12px) var(--${p}-pad-bottom, 8px);
-  background: var(--${p}-window-bg, var(--${p}-footer-bg, var(--${p}-surface)));
+  background: var(--${p}-window-image, none) var(--${p}-window-bg, var(--${p}-footer-bg, var(--${p}-surface)));
   border-top: 1px solid var(--${p}-line);
 }
 /* Pinned top block (compact.pinTop): one sticky block over the scroller's top and side padding, in whole pixels. */
@@ -131,7 +131,7 @@ ${app} p.hint.${p}-hint-tip { display: none; }
   display: flex; flex-direction: column; gap: var(--${p}-section-gap);
   margin: calc(-1 * var(--${p}-pad-top, 0px)) calc(-1 * var(--${p}-pad-x, 0px)) 0;
   padding: var(--${p}-pad-top, 0px) var(--${p}-pad-x, 0px) 0;
-  background: var(--${p}-window-bg, var(--${p}-footer-bg, var(--${p}-surface)));
+  background: var(--${p}-window-image, none) var(--${p}-window-bg, var(--${p}-footer-bg, var(--${p}-surface)));
   /* Belt and braces over the scroller's top padding (a scroller whose padding wasn't measured): a shadow in the window colour. */
   box-shadow: 0 calc(-1 * var(--${p}-pad-top, 8px)) 0 0 var(--${p}-window-bg, var(--${p}-footer-bg, var(--${p}-surface)));
 }
@@ -158,21 +158,23 @@ ${app} p.hint.${p}-hint-tip { display: none; }
 .${p}-turn > .${p}-turn-num { flex: 0 0 var(--${p}-num-w); width: var(--${p}-num-w); height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
 .${p}-turn > .${p}-unit { line-height: var(--${p}-ctl-h); }
 .${p}-dial { position: relative; flex: 0 0 auto; margin-block: 2px; width: var(--${p}-dial-size); aspect-ratio: 1; box-sizing: border-box; border-radius: 50%; cursor: grab; touch-action: none; user-select: none;
-  background: var(--input-background-color, rgb(0 0 0 / 0.25)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
-.${p}-dial:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 70%, transparent); }
+  background: rgb(0 0 0 / 0.12); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent); }
+.${p}-dial:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 85%, transparent); }
 .${p}-dial:active { cursor: grabbing; }
 /* A tick at each quarter turn. */
-.${p}-dial::before { content: ""; position: absolute; inset: 3px; opacity: 0.45;
+.${p}-dial::before { content: ""; position: absolute; inset: 3px; opacity: 0.6;
   background: linear-gradient(currentColor, currentColor) top / 1px 4px, linear-gradient(currentColor, currentColor) bottom / 1px 4px, linear-gradient(currentColor, currentColor) left / 4px 1px, linear-gradient(currentColor, currentColor) right / 4px 1px; background-repeat: no-repeat; }
 .${p}-dial::after { content: ""; position: absolute; inset: 0; margin: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--color-warm-2, #ee9b3a); }
-.${p}-arm { position: absolute; left: calc(50% - 1px); bottom: 50%; width: 2px; height: calc(50% - 4px); border-radius: 1px; background: var(--color-warm-2, #ee9b3a); transform-origin: 50% 100%; transform: rotate(var(--${p}-arm, 0deg)); }
+.${p}-arm { position: absolute; left: calc(50% - 1px); bottom: 50%; width: 2px; height: calc(50% - 4px); border-radius: 1px; background: color-mix(in srgb, var(--color-warm-2, #ee9b3a) 75%, currentColor); transform-origin: 50% 100%; transform: rotate(var(--${p}-arm, 0deg)); }
 /* A number box drags sideways until it is typed in. */
 :is(input[data-${p}-step], input.${p}-wbox):not(:focus, :disabled, :read-only) { cursor: ew-resize; touch-action: pan-y; }
 /* Foundry's row sets a gap of its own, which would put the unit out of its box. */
 .${p}-weighted-fields.${p}-weighted-fields { gap: var(--${p}-unit-gap) !important; }
+/* A default reads at 4.5:1 or better on either theme, quieter than a value of its own. */
+:is(${s}, .${p}-weighted-fields) input::placeholder { color: color-mix(in srgb, var(--input-text-color, currentColor) 75%, transparent); opacity: 1; }
 /* The unit lies over its box's right end, taking no room of its own (margin: its width and the row's gap), and lets clicks through. */
 :is(.${p}-slide, .${p}-field, .${p}-turn, .${p}-wslide, .${p}-weighted-fields) { --${p}-unit-gap: 0.4rem; gap: var(--${p}-unit-gap); }
-:is(.${p}-slide, .${p}-field, .${p}-turn, .${p}-wslide, .${p}-weighted-fields) > .${p}-unit { position: relative; z-index: 1; flex: 0 0 5rem; width: 5rem; margin-left: calc(-5rem - var(--${p}-unit-gap)); padding-right: 0.45rem; box-sizing: border-box; text-align: right; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
+:is(.${p}-slide, .${p}-field, .${p}-turn, .${p}-wslide, .${p}-weighted-fields) > .${p}-unit { position: relative; z-index: 1; flex: 0 0 5rem; width: 5rem; margin-left: calc(-5rem - var(--${p}-unit-gap)); padding-right: 0.45rem; box-sizing: border-box; text-align: right; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; color: var(--color-form-label, inherit); opacity: 0.72; }
 :is(.${p}-slide, .${p}-field, .${p}-turn, .${p}-wslide, .${p}-weighted-fields) > input:is([type="number"], .${p}-wbox) { padding-right: calc(0.45rem + var(--${p}-unit-ch, 0) * 0.45em); }
 .${p}-wvalue[hidden], .${p}-weighted-fields > input[hidden] { display: none !important; }
 

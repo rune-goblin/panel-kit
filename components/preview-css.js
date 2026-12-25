@@ -19,9 +19,9 @@ export function previewCss(p) {
 .${p}-pv-card-bar { display: flex; align-items: center; gap: 6px; }
 .${p}-pv-card-bar button { flex: 0 0 auto; width: 28px; height: 26px; padding: 0; line-height: 1; margin: 0; }
 .${p}-pv-card-bar button[hidden] { display: none; }
-.${p}-pv-card-bar button[aria-pressed="false"] { opacity: 0.45; }
+.${p}-pv-card-bar button[aria-pressed="false"] { opacity: 0.6; }
 .${p}-pv-card-size { margin-left: auto; font-size: var(--font-size-12, 12px); opacity: 0.75; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.${p}-pv-card-tip { margin: 0; font-size: var(--font-size-11, 11px); opacity: 0.55; line-height: 1.3; }
+.${p}-pv-card-tip { margin: 0; font-size: var(--font-size-11, 11px); opacity: 0.7; line-height: 1.3; }
 .${p}-pv-card-note, .${p}-pv-note { position: absolute; left: 6px; right: 6px; bottom: 6px; margin: 0; padding: 3px 7px; border-radius: 3px; background: rgba(0, 0, 0, 0.78); color: var(--color-level-warning, #ee9b3a); font-size: var(--font-size-11, 11px); line-height: 1.3; pointer-events: none; z-index: 2; }
 .${p}-pv-card-note[hidden], .${p}-pv-note[hidden] { display: none; }
 .${p}-pv-card-canvas { min-height: 48px; }
@@ -52,7 +52,7 @@ export function previewCss(p) {
 .${p}-pv-stage { position: relative; line-height: 0; }
 .${p}-pv-canvas { display: block; image-rendering: pixelated; cursor: grab; touch-action: none; }
 .${p}-pv-line { display: flex; gap: 10px; align-items: baseline; margin: 0; font-size: var(--font-size-11, 11px); }
-.${p}-pv-tip { opacity: 0.6; flex: 1; min-width: 0; }
+.${p}-pv-tip { opacity: 0.7; flex: 1; min-width: 0; }
 .${p}-pv-readout, .${p}-pv-size { opacity: 0.8; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .${p}-section.${p}-pv-panel { overflow: auto; min-height: 0; margin: 0; padding: 0 2px 0 0; border: 0; --${p}-label-w: 40%;
   display: grid; grid-template-columns: var(--${p}-label-w) minmax(0, 1fr); align-content: start; align-items: center; gap: var(--${p}-row-gap) 0.5rem; }

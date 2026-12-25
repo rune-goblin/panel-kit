@@ -68,7 +68,7 @@ export function createUi({ P, c, helpIcon, makeCollapsible, weightedMarkup, dial
     number(name, value, { min, max, step, placeholder, unit = "", after = "" } = {}) {
       return `<div${attrsOf({ class: c("field"), style: unitRoom(P, unit) })}>
         <input type="number"${attrsOf({ name, value: value ?? "", step: "any", ...data("min", min), ...data("max", max), ...data("step", step), placeholder })}>
-        <span class="${c("unit")}">${words(unit)}</span>${after}
+        ${after && !unit ? "" : `<span class="${c("unit")}">${words(unit)}</span>`}${after}
       </div>`;
     },
     /**

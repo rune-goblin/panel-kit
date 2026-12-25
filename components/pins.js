@@ -26,8 +26,11 @@ export function createPins({ P, c }) {
     }
   }
   function matchWindowBg(win) {
-    const colour = getComputedStyle(win).backgroundColor;
-    if (alphaOf(colour) < SOLID) return;
+    const { backgroundColor, backgroundImage } = getComputedStyle(win);
+    const solid = alphaOf(backgroundColor) >= SOLID;
+    const image = !solid && /url\(/.test(backgroundImage) ? backgroundImage : "";   // the light theme's parchment
+    const colour = solid ? backgroundColor : image && "transparent";
+    win.style.setProperty(`--${P}-window-image`, image);
     for (const part of ["window", "footer"]) win.style.setProperty(`--${P}-${part}-bg`, colour);
   }
   function pin(win, className) {
