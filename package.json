@@ -1,11 +1,14 @@
 {
   "name": "panel-kit",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Shared code (lib/, foundry/) and shared panel components (components/) for Penumbra, Slow Doors, Wall Murals and Heightmaps; each module installs it as an npm dependency",
   "type": "module",
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --checkJs --strict --noEmit -p tsconfig.json",
+    "test:e2e": "cd test/fixture && playwright test",
+    "guide": "cd test/fixture && foundry-test guide test/scenes/live-editing-check-macro.js",
+    "guide:stop": "cd test/fixture && foundry-test stop",
     "gallery": "vite --open /gallery/index.html"
   },
   "private": true,
@@ -20,6 +23,8 @@
     "INSTALL.md"
   ],
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "foundry-test": "github:rune-goblin/foundry-test#0.12.3",
     "jsdom": "^29.1.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"

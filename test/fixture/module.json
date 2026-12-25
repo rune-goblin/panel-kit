@@ -1,0 +1,9 @@
+{
+  "id": "panel-kit-fixture",
+  "title": "Panel Kit Fixture",
+  "description": "The panel kit's own Foundry tests: one section in the wall window, one in the light window, and the kit's code beside them.",
+  "version": "4.0.0",
+  "compatibility": { "minimum": "14", "verified": "14" },
+  "esmodules": ["fixture.js"],
+  "relationships": { "requires": [{ "id": "lib-wrapper", "type": "module" }] }
+}

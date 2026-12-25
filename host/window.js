@@ -31,6 +31,9 @@ export const refKey = ({ module, id }) => `${module}.${id}`;
 /** @param {Contribution<any>} contribution */
 export const fieldNames = ({ schema }) => (schema ? schema.settings.map(({ key }) => schema.name(key)) : []);
 
+/** False once the object or its scene is deleted: an object stays in the collection of a deleted scene. @param {any} document */
+const isInWorld = document => !!document.collection?.has(document.id) && (!document.parent || !!document.parent.collection?.has(document.parent.id));
+
 /** One open window. @implements {WindowHost} */
 export class OpenWindow {
   /** @type {HTMLElement | null} */ root = null;
@@ -60,7 +63,7 @@ export class OpenWindow {
     this.kind = adapter.kind;
     this.session = new LiveSession({
       document: app.document, live, report, tell, userId: game.user.id,
-      writable: () => !!app.document.collection?.has(app.document.id)
+      writable: () => isInWorld(app.document)
     });
     if (adapter.own) this.#learn({ ref: { module: "foundry", id: adapter.kind }, ...adapter.own });
     // A field that two share belongs to the one that stands in, so that one is read last.

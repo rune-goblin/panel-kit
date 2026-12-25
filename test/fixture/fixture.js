@@ -1,0 +1,74 @@
+import { contribute, hosts, liveLightSheet, offerHost, SESSION_OPTION } from "./kit/host/index.js";
+
+const ID = "panel-kit-fixture";
+const name = key => `flags.${ID}.${key}`;
+
+const settings = [
+  { key: "size", stored: { kind: "number", default: 0 } },
+  { key: "tick", stored: { kind: "boolean", default: true } },
+  { key: "fit", stored: { kind: "boolean", default: false }, follows: [name("fitted")] },
+  { key: "fitted", stored: { kind: "number", default: 0 } }
+];
+
+const saves = new Map();
+const countSave = (document, _changes, options) => {
+  if (options[SESSION_OPTION]) saves.set(document.id, (saves.get(document.id) ?? 0) + 1);
+};
+
+const row = (label, control) => `<div class="form-group"><label>${label}</label><div class="form-fields">${control}</div></div>`;
+
+function mount(target, host) {
+  const { session, document, signal } = host;
+  const size = session.get(name("size")) ?? 0, ticked = value => (value ? "checked" : "");
+  target.innerHTML = `<fieldset class="fixture-section"><legend>Test section</legend>
+    ${row("Size", `<input type="range" name="${name("size")}" min="0" max="100" step="1" value="${size}">`)}
+    ${row("Saves", `<output></output>`)}
+    ${row("Tick", `<input type="checkbox" name="${name("tick")}" ${ticked(session.get(name("tick")) ?? true)}>`)}
+    ${row("Fit", `<input type="checkbox" name="${name("fit")}" ${ticked(session.get(name("fit")))}>`)}
+    ${row("Fitted", `<input type="number" name="${name("fitted")}" value="${session.get(name("fitted")) ?? ""}">`)}
+    ${row("Action", `<button type="button">Add one to the count</button>`)}</fieldset>`;
+  const readout = target.querySelector("output");
+  const showSaves = () => { readout.textContent = `${saves.get(document.id) ?? 0} since the window opened; size ${session.get(name("size")) ?? 0}`; };
+  const hook = `update${document.documentName}`, listener = Hooks.on(hook, changed => { if (changed === document) showSaves(); });
+  signal.addEventListener("abort", () => Hooks.off(hook, listener));
+  target.querySelector("button").addEventListener("click", () => session.act(() => document.update({ [name("count")]: (document.getFlag(ID, "count") ?? 0) + 1 })), { signal });
+  const leave = session.subscribe(() => { showSaves(); drawOnMap(document); });
+  saves.set(document.id, 0);
+  showSaves();
+  return { destroy: leave };
+}
+
+const bars = new Map();
+/** A bar along a wall, as thick as its size, so that a drag shows on the map. A light draws itself again. */
+function drawOnMap(document) {
+  const { object } = document;
+  if (document.documentName === "AmbientLight") {
+    object?.renderFlags.set({ refresh: true });
+    object?.initializeLightSource();
+    return;
+  }
+  bars.get(document.id)?.destroy();
+  bars.delete(document.id);
+  const size = document.flags[ID]?.size;
+  if (!size || document.parent !== canvas.scene || !document.collection.has(document.id)) return;
+  const [x0, y0, x1, y1] = document.c, bar = new PIXI.Graphics().lineStyle({ width: size, color: 0x3aa0ff }).moveTo(x0, y0).lineTo(x1, y1);
+  bar.eventMode = "none";
+  bars.set(document.id, canvas.interface.addChild(bar));
+}
+
+offerHost({ module: ID });
+
+Hooks.once("init", () => {
+  for (const window of ["wall", "light"]) contribute({ ref: { module: ID, id: window }, window, place: "end", schema: { module: ID, name, text: key => key, settings }, mount });
+  const { AmbientLightConfig } = foundry.applications.sheets, { DocumentSheetConfig } = foundry.applications.apps;
+  DocumentSheetConfig.registerSheet(CONFIG.AmbientLight.documentClass, ID, liveLightSheet(AmbientLightConfig), { makeDefault: true, label: "Panel Kit Fixture" });
+  game.modules.get(ID).api = { hosts, name };
+});
+
+for (const kind of ["Wall", "AmbientLight"]) Hooks.on(`update${kind}`, countSave);
+Hooks.on("updateWall", drawOnMap);
+Hooks.on("deleteWall", drawOnMap);
+Hooks.on("canvasReady", () => {
+  bars.clear();
+  canvas.scene.walls.forEach(drawOnMap);
+});

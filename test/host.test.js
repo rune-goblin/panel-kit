@@ -252,6 +252,16 @@ test("Update sends the edited fields alone and keeps them", async () => {
   expect(doc._source).toEqual({ ...before, move: 0 });
 });
 
+test("a window whose scene was deleted closes with no write and no complaint", async () => {
+  const { app, field, doc } = await opened([]), scenes = new Set(["scene"]);
+  doc.parent = { id: "scene", collection: scenes };
+  type(field("move"), "0");
+  await moment();
+  scenes.clear();
+  await app.close();
+  expect([doc.writes.length, page.notices]).toEqual([1, []]);
+});
+
 test("a wall's ends save as one array and restore as one", async () => {
   const { app, host, doc } = await opened([]);
   host.session.setMany({ "c.0": 10, "c.3": 30 });

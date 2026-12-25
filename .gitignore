@@ -1,2 +1,5 @@
 node_modules/
 .DS_Store
+test/fixture/test/foundry-data/
+test/fixture/test/e2e-report/
+test/fixture/test/e2e-results/

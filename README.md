@@ -1,11 +1,13 @@
-# Panel kit (v3, revision 3.0.0)
+# Panel kit (v4, revision 4.0.0)
 
-The code that Penumbra (`pn`), Slow Doors (`sd`), Wall Murals (`wm`) and Heightmaps (`hm`) share. It has three folders:
+The code that Penumbra (`pn`), Slow Doors (`sd`), Wall Murals (`wm`) and Heightmaps (`hm`) share. It has five folders:
 
 | Folder | Holds | May use | Imported from a module's |
 |---|---|---|---|
 | `lib/` | Shared code: plain functions and data | nothing outside `lib/` | any layer |
 | `foundry/` | Shared code that needs Foundry or PIXI | `lib/` | Foundry-facing layer (`host/`) |
+| `session/` | The live edits of one open wall or light window | `lib/`, `foundry/` | through `host/` |
+| `host/` | The windows that all modules share: sections, places, field handles | `lib/`, `foundry/`, `session/` | Foundry-facing layer (`host/`) |
 | `components/` | Shared components: everything a user sees | `lib/` | `ui/` layer |
 
 `test/boundary.test.js` holds the kit to this table, and each module's dependency test holds the module to it.
@@ -14,7 +16,7 @@ The code that Penumbra (`pn`), Slow Doors (`sd`), Wall Murals (`wm`) and Heightm
 
 **Installing or updating it in a module: follow `INSTALL.md`** (a checklist per module, safe to run at any time).
 
-- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module lists it in `dependencies` in its `package.json`: `"panel-kit": "github:rune-goblin/panel-kit#3.0.0"`. `npm install` fetches that tag from GitHub into `node_modules/panel-kit/`; there's no npm account or registry.
+- The source is the private repo `rune-goblin/panel-kit`, one tag per revision. A module lists it in `dependencies` in its `package.json`: `"panel-kit": "github:rune-goblin/panel-kit#4.0.0"`. `npm install` fetches that tag from GitHub into `node_modules/panel-kit/`; there's no npm account or registry.
 - The module imports the kit from `node_modules/panel-kit/` by relative path (Foundry loads modules in the browser, which can't resolve a bare `"panel-kit"`). Its release zip carries `node_modules/panel-kit/`, so users install nothing extra and every module still works on its own.
 - Never edit the kit inside a module. Change it here, run `npm test`, look at `npm run gallery` (every component on one page), tag it, then raise the tag in each module's `package.json`.
 - Nothing is global. Every class, localStorage key and injected style sheet carries the module's own **prefix** (`pn` Penumbra, `sd` Slow Doors, `hm` Heightmaps). Two modules carrying different kit versions therefore never fight. That's why the CSS lives in `components/css.js` (`kitCss(prefix)`) and is injected per prefix, instead of a static `.css` file.
@@ -40,6 +42,29 @@ kit.installStyles();
 `createKit` also takes `tooltipDelay` (ms before a (?) tooltip shows; default 150, Foundry's own is 500).
 
 Remember to add `node_modules/panel-kit/` to the module's release zip: all of it.
+
+## Shared wall and light windows
+
+One host manages each wall and light window, for every module in it. The contracts are `host/host.d.ts`, `session/session.d.ts` and `lib/schema.d.ts`, and `docs/contracts/README.md` holds the rules of a session and the test of each.
+
+```js
+import { contribute, hosts, liveLightSheet, offerHost } from "../../node_modules/panel-kit/host/index.js";
+
+offerHost({ module: "slow-doors" });               // as the module loads: this copy's host stands for election
+Hooks.once("init", () => {
+  contribute({ ref: { module: "slow-doors", id: "door" }, window: "wall", place: "door", schema, stores, mount });
+});
+hosts().of(app)?.field("flags.wall-profile.top").lock("mural", "Set by the image's height");
+```
+
+- **Election.** Each copy of the kit in the page offers its host. On `setup` the newest minor, then the newest patch, is built, and every copy uses it. `host/version.js` holds the host's own version, apart from the kit's.
+- **Section.** `mount(target, host)` draws from `host.session` alone, because the host may mount it again at any moment. The host keeps `target` through Foundry's redraws, with the focus and the unfinished text.
+- **Editing.** A drag changes the document on this client alone. The `change` at its end saves. Update keeps the edits, and close puts each edited field back. `host.session.subscribe` tells a module what changed, and the module draws its own effects on the map.
+- **Light sheet.** `liveLightSheet(AmbientLightConfig)` gives a sheet class whose edits are live. Register it, or a subclass. Foundry's own light sheet keeps Foundry's saving.
+- **Old neighbours.** `hosts().standDown("wall", reason)` leaves the saving to a module from before the host. The host finds the sections of those releases by their markup, under `slow-doors.heights`, `slow-doors.door`, `wall-murals.mural` and any id of `wall-profile`.
+- **libWrapper** is required: the chosen host wraps five methods of `WallConfig` under its module's id.
+
+`npm run test:e2e` runs the host in a real Foundry, with the fixture module in `test/fixture/`. `npm run guide` opens its guided test, and `npm run guide:stop` stops that Foundry.
 
 ## Shared code
 
@@ -291,6 +316,9 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 4.0.0: one host and one editing session for the wall and light windows. The components are those of 3.0.0, unchanged.
+  - **New:** `host/`, `session/`, `lib/settings.js` (`defineSchema`, `shownFacts`, `storedValue`), `lib/paths.js`, `foundry/operators.js`.
+  - **Tools:** `npm run typecheck`, `npm run test:e2e`, `npm run guide`.
 - 3.0.0 (2026-12-25; the tag 2.2.0 holds the same code): shared code and shared components stand apart. Files move and calls change, so a module follows `INSTALL.md` before it takes this tag.
   - **Folders:** `lib/`, `foundry/` and `components/`. `kit.js` is `components/index.js`, `fx.js` is `lib/motion.js`, and `FX_FIELDS` is in `components/motion-fields.js`. `FX_TEXT` is gone.
   - **Shared code from the modules:** render textures and container order, failure reports, `numberOr`, `clamp`, `intersectRect`, `deepFreeze`. Snapping moved from `kit.preview` to `lib/snap.js`.
@@ -329,4 +357,4 @@ Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revisio
 - 1.2 (2026-10-18): one height for every box and select (22px; core's too, through --input-height) and one gap between rows (3px); 1.1's 19px number boxes were too small.
 - 1.1 (2026-10-18): number boxes 19px (core's in compact sheets too); titles a point larger and indented; labels in core's label colour, every word capitalised; (?) tooltips after 150 ms; one-row fieldsets not collapsible; `compact.pinFooter`.
 
-`KIT_VERSION` is 3. If a change ever breaks markup or class names, bump it. Each module keeps working with whichever tag its `package.json` pins.
+`KIT_VERSION` is 4. If a change ever breaks markup or class names, bump it. Each module keeps working with whichever tag its `package.json` pins.
