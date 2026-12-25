@@ -23,6 +23,38 @@ test("2 commit: the drag released sends one write of the last value, with the di
   expect(heard.at(-1)).toMatchObject({ name: "angle", value: 15, previous: 10, phase: "change" });
 });
 
+test("2 commit: a save that was previewed first tells the document's other listeners what it changed", async () => {
+  const { doc, drag, change } = openWindow({ source: { flags: { mod: { opacity: 0.2 } } } }), told = [];
+  doc.listeners.add(changes => told.push(changes));
+  drag("angle", 40);
+  change("angle", 40);
+  drag("flags.mod.opacity", 0.5);
+  change("flags.mod.opacity", 0.5);
+  await moment();
+  expect(told).toEqual([{ angle: 40, flags: { mod: { opacity: 0.5 } } }]);
+  expect(Object.hasOwn(doc, "updateSource")).toBe(false);
+});
+
+test("2 commit: a save that Foundry refuses leaves the document's own methods as they were", async () => {
+  const { doc, drag, change } = openWindow();
+  doc.refuse = new Error("no");
+  drag("angle", 40);
+  change("angle", 40);
+  await moment();
+  expect(Object.hasOwn(doc, "updateSource")).toBe(false);
+  doc.remote({ angle: 25 });
+  expect(doc._source.angle).toBe(25);
+});
+
+test("2 commit: a method that another module gave the document outlives a previewed save", async () => {
+  const { doc, drag, change } = openWindow(), theirs = function (...args) { return FakeDocument.prototype.updateSource.apply(this, args); };
+  doc.updateSource = theirs;
+  drag("angle", 40);
+  change("angle", 40);
+  await moment();
+  expect([doc.updateSource, doc._source.angle]).toEqual([theirs, 40]);
+});
+
 test("2 commit: the changes of one moment leave in one write, and an equal value sends none", async () => {
   const { doc, change, session, values } = openWindow();
   change("angle", 20);
@@ -402,6 +434,18 @@ test("an attached panel and the form show one value, whichever is edited", async
   detach();
   change("angle", 16);
   expect(box.value).toBe("14");
+});
+
+test("a picker of images is a field, though its type reads like an image button's", async () => {
+  if (!customElements.get("file-picker")) customElements.define("file-picker", class extends HTMLElement { get name() { return this.getAttribute("name"); } get type() { return this.getAttribute("type"); } });
+  const { field, form, session, values } = openWindow({ html: `<file-picker type="image" name="flags.mod.roof"></file-picker><input type="image" name="send">` });
+  field("flags.mod.roof").value = "";
+  expect(session.submitData({ flags: { mod: { roof: "" } } })).toEqual({});
+  field("flags.mod.roof").value = "roof.webp";
+  field("flags.mod.roof").dispatchEvent(new Event("change", { bubbles: true }));
+  form.querySelector("[name=send]").dispatchEvent(new Event("change", { bubbles: true }));
+  await moment();
+  expect(values()).toEqual([{ "flags.mod.roof": "roof.webp" }]);
 });
 
 test("a field its module gave to another form is left alone", async () => {

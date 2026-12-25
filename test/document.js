@@ -19,13 +19,17 @@ export class FakeDocument {
     this._source = structuredClone(source);
   }
 
+  /** Answers what differed from the source, which is all that Foundry tells of an update. */
   updateSource(changes) {
-    const flat = flatten(expand(changes));
+    const flat = flatten(expand(changes)), changed = {};
     if (flat.angle === "bad") throw new Error("angle must be a number");
     for (const [path, value] of Object.entries(flat)) {
+      const given = value instanceof Replace ? value.value : value, now = getPath(this._source, path);
+      if (value instanceof Remove ? now !== undefined : now === undefined || !same(now, given)) changed[path] = value;
       if (value instanceof Remove) deletePath(this._source, path);
-      else setPath(this._source, path, structuredClone(value instanceof Replace ? value.value : value));
+      else setPath(this._source, path, structuredClone(given));
     }
+    return changed;
   }
   async update(changes, options = {}) {
     this.writes.push({ changes, options });
@@ -44,8 +48,8 @@ export class FakeDocument {
   remote(changes, { options = {}, userId = "other" } = {}) { this.#arrive(changes, options, userId); }
 
   #arrive(changes, options, userId) {
-    this.updateSource(changes);
-    for (const listener of this.listeners) listener(expand(changes), options, userId);
+    const changed = this.updateSource(changes, options);
+    for (const listener of this.listeners) listener(expand(changed), options, userId);
   }
 }
 

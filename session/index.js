@@ -18,6 +18,9 @@ export const WAITING = "data-panel-waiting";
 const identical = (a, b) => (a === undefined) === (b === undefined) && same(a, b);
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
 
+/** What the previewed names held before. @param {Map<string, Entry>} entries @returns {Map<string, unknown>} */
+const savedOf = entries => new Map([...entries].filter(([, { previewed }]) => previewed).map(([name, { saved }]) => [name, saved]));
+
 /**
  * One open window's live edits. Beyond the contract, the host that made it calls `watch`, `learn`, `leaveOut`,
  * `updated`, `mapMoved`, `isTyping`, `suspend`, `redrawn`, `submit` and `close`.
@@ -301,8 +304,7 @@ export class LiveSession {
     clearTimeout(this.#timer);
     this.#timer = undefined;
     /** @type {Map<string, unknown>} */
-    const saved = new Map();
-    for (const [name, entry] of this.#pending) if (entry.previewed) saved.set(name, entry.saved);
+    const saved = savedOf(this.#pending);
     for (const [name, drag] of this.#drags) saved.set(name, drag.saved);
     this.#drags.clear();
     this.#pending.clear();
@@ -336,9 +338,12 @@ export class LiveSession {
   /** @param {Map<string, Entry>} entries */
   async #write(entries) {
     const previewed = [...entries.values()].some(entry => entry.previewed);
+    const values = new Map([...entries].map(([name, { value }]) => [name, value]));
+    const stop = previewed ? this.#source.beforeLanding(options => options?.[SESSION_OPTION] === this.id, () => this.#putBack(savedOf(entries))) : null;
     let result, error;
-    try { result = await this.#update(new Map([...entries].map(([name, { value }]) => [name, value])), previewed ? { diff: false } : {}); }
+    try { result = await this.#update(values, previewed ? { diff: false } : {}); }
     catch (thrown) { error = thrown ?? new Error("the save failed"); }
+    finally { stop?.(); }
     this.#sending = new Map();
     /** @type {[string, Entry][]} */
     const refused = [];

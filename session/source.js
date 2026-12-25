@@ -72,6 +72,21 @@ export class Source {
   /** Changes the document on this client alone. Throws on a value that Foundry refuses. @param {Values} values */
   preview(values) { this.document.updateSource(expand(this.changesFor(values))); }
 
+  /**
+   * Foundry tells an update's listeners what differed from the document, which a preview has already changed. So the
+   * preview goes back in the moment that Foundry applies the answer. Returns a function that stops waiting for it.
+   * @param {(options: any) => boolean} isAwaited @param {() => void} takeBack
+   */
+  beforeLanding(isAwaited, takeBack) {
+    const { document } = this, { updateSource } = document, isOwn = Object.hasOwn(document, "updateSource");
+    const stop = () => { if (isOwn) document.updateSource = updateSource; else delete document.updateSource; };
+    document.updateSource = (/** @type {any} */ changes, /** @type {any} */ options) => {
+      if (isAwaited(options)) { stop(); takeBack(); }
+      return updateSource.call(document, changes, options);
+    };
+    return stop;
+  }
+
   /** One update that gives the names these values. @param {Values} values @returns {Tree} */
   changesFor(values) {
     /** @type {Tree} */

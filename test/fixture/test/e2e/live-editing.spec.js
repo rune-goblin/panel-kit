@@ -210,3 +210,12 @@ test("a player's wall window is not live", async ({ gmPage, playerPage }) => {
   expect(["no window", false]).toContain(live);
   expect(await writes(gmPage)).toEqual([]);
 });
+
+test("wall: a choice in Foundry's own row acts on this screen, and close takes it back", async ({ gmPage }) => {
+  const sheet = await open(gmPage, "wall"), light = () => gmPage.evaluate(() => canvas.scene.walls.contents[0].edge.light);
+  const before = await light();
+  await sheet.locator('[name="light"]').selectOption("0");
+  await expect.poll(light).toBe(0);
+  await close(gmPage, "wall");
+  await expect.poll(light).toBe(before);
+});
