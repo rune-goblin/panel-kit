@@ -20,13 +20,12 @@ ${s} .${p}-row > input[type="range"] { width: 100%; margin: 0; }
 ${s} .${p}-row > input[type="checkbox"] { justify-self: start; margin: 0; }
 ${s} .${p}-slide, ${s} .${p}-field { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
 ${s} .${p}-slide > .${p}-slider { flex: 1; min-width: 0; margin: 0; }
-${s} .${p}-slide > .${p}-slide-num { flex: 0 0 4.2em; width: 4.2em; height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
+${s} .${p}-slide > .${p}-slide-num { flex: 0 0 var(--${p}-num-w); width: var(--${p}-num-w); height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
 ${s} .${p}-field > input { flex: 1; min-width: 0; height: var(--${p}-ctl-h); padding-block: 0; }
 ${s} .${p}-field > file-picker { flex: 1; min-width: 0; }
 ${s} .${p}-slide > .${p}-slider { height: var(--${p}-ctl-h); }
 /* The look, for every module at once: set --panel-kit-<name> on :root; for one module, --<prefix>-<name>. */
-:root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-dial-size: var(--panel-kit-dial-size, calc(2 * var(--${p}-ctl-h) + var(--${p}-row-gap))); --${p}-row-gap: var(--panel-kit-row-gap, 2px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 1px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-dim: var(--panel-kit-dim, 0.45); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); }
-${s} .${p}-slide > .${p}-unit, ${s} .${p}-field > .${p}-unit { flex: 0 0 var(--${p}-unit-w); width: var(--${p}-unit-w); text-align: left; overflow: visible; }
+:root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-num-w: var(--panel-kit-num-w, calc(4.2em + 0.4rem + var(--${p}-unit-w))); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-dial-size: var(--panel-kit-dial-size, calc(2 * var(--${p}-ctl-h) + var(--${p}-row-gap))); --${p}-row-gap: var(--panel-kit-row-gap, 2px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 1px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-dim: var(--panel-kit-dim, 0.45); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); }
 ${s} .${p}-readout, ${s} .${p}-unit { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
 ${s} .${p}-slide > .${p}-end { flex: 0 0 auto; font-size: 0.85em; opacity: 0.7; white-space: nowrap; }
 ${s} .${p}-row[hidden] { display: none; }
@@ -116,7 +115,6 @@ ${app} .form-group:not(.stacked) > .form-fields:has(> input[type="checkbox"]:onl
 ${app} .form-group:not(.stacked) > .form-fields > input[type="checkbox"]:only-child,
 ${app} .form-group:not(.stacked) > input[type="checkbox"] { flex: 0 0 auto; margin: 0; }
 ${app} .form-group:not(.stacked) > label + input[type="checkbox"] { margin-right: auto; }
-${app} .form-group .form-fields > input[type="number"], ${app} .form-group .form-fields range-picker > input[type="number"] { margin-right: calc(var(--${p}-unit-w) + 0.4rem); }
 ${app} p.hint.${p}-hint-tip { display: none; }
 
 /* Pinned footer (compact.pinFooter): the submit row stays at the bottom while the rest scrolls under it. */
@@ -152,13 +150,13 @@ ${app} p.hint.${p}-hint-tip { display: none; }
 .${p}-wslide, .${p}-weighted-fields { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
 /* (Parent + element in the selectors: Foundry's own .form-fields input rules would otherwise stretch the box.) */
 :is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wslider { flex: 1; min-width: 0; margin: 0; height: var(--${p}-ctl-h); }
-:is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wbox { flex: 0 0 4.2em; width: 4.2em; min-width: 0; height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
-:is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wbox.${p}-wbox-wide { flex-basis: 5.5em; width: 5.5em; }
+:is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wbox { flex: 0 0 var(--${p}-num-w); width: var(--${p}-num-w); min-width: 0; height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
+:is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wbox.${p}-wbox-wide { flex-basis: calc(var(--${p}-num-w) + 1.3em); width: calc(var(--${p}-num-w) + 1.3em); }
 /* The dial stands two rows high, with its label and box level with its top. */
 .${p}-row:has(> .${p}-turn) { align-items: start; }
 .${p}-turn { display: flex; align-items: flex-start; justify-content: flex-end; gap: 0.4rem; min-width: 0; }
-.${p}-turn > .${p}-turn-num { flex: 0 0 4.2em; width: 4.2em; height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
-.${p}-turn > .${p}-unit { flex: 0 0 var(--${p}-unit-w); width: var(--${p}-unit-w); line-height: var(--${p}-ctl-h); text-align: left; }
+.${p}-turn > .${p}-turn-num { flex: 0 0 var(--${p}-num-w); width: var(--${p}-num-w); height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
+.${p}-turn > .${p}-unit { line-height: var(--${p}-ctl-h); }
 .${p}-dial { position: relative; flex: 0 0 auto; width: var(--${p}-dial-size); aspect-ratio: 1; box-sizing: border-box; border-radius: 50%; cursor: grab; touch-action: none; user-select: none;
   background: var(--input-background-color, rgb(0 0 0 / 0.25)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
 .${p}-dial:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 70%, transparent); }
@@ -170,7 +168,12 @@ ${app} p.hint.${p}-hint-tip { display: none; }
 .${p}-arm { position: absolute; left: calc(50% - 1px); bottom: 50%; width: 2px; height: calc(50% - 4px); border-radius: 1px; background: var(--color-warm-2, #ee9b3a); transform-origin: 50% 100%; transform: rotate(var(--${p}-arm, 0deg)); }
 /* A number box drags sideways until it is typed in. */
 :is(input[data-${p}-step], input.${p}-wbox):not(:focus, :disabled, :read-only) { cursor: ew-resize; touch-action: pan-y; }
-.${p}-wslide > .${p}-unit, .${p}-weighted-fields > .${p}-wunit { flex: 0 0 var(--${p}-unit-w); width: var(--${p}-unit-w); text-align: left; overflow: visible; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
+/* Foundry's row sets a gap of its own, which would put the unit out of its box. */
+.${p}-weighted-fields.${p}-weighted-fields { gap: var(--${p}-unit-gap) !important; }
+/* The unit lies over its box's right end, taking no room of its own (margin: its width and the row's gap), and lets clicks through. */
+:is(.${p}-slide, .${p}-field, .${p}-turn, .${p}-wslide, .${p}-weighted-fields) { --${p}-unit-gap: 0.4rem; gap: var(--${p}-unit-gap); }
+:is(.${p}-slide, .${p}-field, .${p}-turn, .${p}-wslide, .${p}-weighted-fields) > .${p}-unit { position: relative; z-index: 1; flex: 0 0 5rem; width: 5rem; margin-left: calc(-5rem - var(--${p}-unit-gap)); padding-right: 0.45rem; box-sizing: border-box; text-align: right; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
+:is(.${p}-slide, .${p}-field, .${p}-turn, .${p}-wslide, .${p}-weighted-fields) > input:is([type="number"], .${p}-wbox) { padding-right: calc(0.45rem + var(--${p}-unit-ch, 0) * 0.45em); }
 .${p}-wvalue[hidden], .${p}-weighted-fields > input[hidden] { display: none !important; }
 
 .${p}-field-menu { position: fixed; z-index: 10000; min-width: 15rem; max-width: 24rem; padding: 0.25rem 0;

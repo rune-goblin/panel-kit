@@ -1,5 +1,5 @@
 import { blank } from "../lib/numbers.js";
-import { escapeAttr, plainWords, words } from "./text.js";
+import { attrsOf, escapeAttr, plainWords, unitChars, unitRoom, words } from "./text.js";
 import { WeightedField } from "./weighted-field.js";
 
 export function createWeighted({ P, c }) {
@@ -12,7 +12,7 @@ export function createWeighted({ P, c }) {
     const cfg = { min, max, step, units: plainWords(unit), placeholder, rest, curve, zeroAt, end, scale, free };
     if (typeof snap === "function") { cfg.snapId = `s${++snapIds}`; snapFns.set(cfg.snapId, snap); }
     else if (snap !== undefined) cfg.snap = snap;
-    return `<div class="${c("wslide")}" data-${P}-weighted="${escapeAttr(JSON.stringify(cfg))}">
+    return `<div${attrsOf({ class: c("wslide"), style: unitRoom(P, unit) })} data-${P}-weighted="${escapeAttr(JSON.stringify(cfg))}">
         <input type="range" class="${c("wslider")}" tabindex="-1" min="0" max="1" step="0.001" value="0">
         <input type="text" inputmode="decimal" class="${c("wbox")}" value="">
         <input type="number" class="${c("wvalue")}" name="${escapeAttr(name)}" value="${blank(value) ? "" : escapeAttr(value)}" step="any" hidden>
@@ -41,6 +41,7 @@ export function createWeighted({ P, c }) {
     real.after(make("span", { className: `${c("unit")} ${c("wunit")}`, innerHTML: words(units) }));
     real.hidden = true;
     real.parentElement?.classList.add(c("weighted-fields"));
+    real.parentElement?.style.setProperty(`--${P}-unit-ch`, String(unitChars(units)));
     const group = real.closest(".form-group");
     group?.classList.remove("slim");   // a narrow Foundry row (Elevation) spans like its slider rows
     group?.classList.add(c("weighted-row"));

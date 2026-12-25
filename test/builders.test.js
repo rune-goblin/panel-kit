@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { field, kit, openSheet } from "./panel.js";
+import { drawSection, field, kit, openSheet } from "./panel.js";
 
 const { ui } = kit;
 const NASTY = `<b title="x">&'`;
@@ -40,4 +40,13 @@ test("section builds a fieldset that folds from its legend", () => {
 test("a tick and a file come from field descriptions", () => {
   const body = drawn(kit.rows.fields("", { b: false }, [{ key: "a", tick: true, default: true }, { key: "b", tick: true, default: true }, { key: "c", file: true, placeholder: "none" }]));
   expect([field(body, "a").checked, field(body, "b").checked, field(body, "c").placeholder]).toEqual([true, false, "none"]);
+});
+
+test("a unit follows its box directly, and the box keeps clear of it", () => {
+  const section = drawSection(openSheet(), [
+    ui.row("A", "", ui.number("a", 1, { unit: "ft", after: ui.button("Go") })), ui.row("B", "", ui.range("b", 1, { min: 0, max: 2, step: 1, unit: "ft" })),
+    ui.row("C", "", ui.dial("c", 1)), ui.row("D", "", ui.number("d", 1))
+  ].join(""));
+  const boxes = ["a", "b", "c", "d"].map(name => section.querySelector(`[name="${name}"]`));
+  expect(boxes.map(box => [box.nextElementSibling.textContent, box.parentElement.style.getPropertyValue("--pk-unit-ch")])).toEqual([["ft", "2.8"], ["ft", "2.8"], ["°", "1.8"], ["", ""]]);
 });

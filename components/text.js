@@ -1,3 +1,4 @@
+import { roundTo } from "../lib/numbers.js";
 /** @param {unknown} s */
 export const escapeAttr = s => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 /** @type {Record<string, string>} */
@@ -30,5 +31,15 @@ export function plainText(html) {
 /** Words for a place that takes no markup, such as an attribute. @param {unknown} v */
 export const plainWords = v => (v instanceof Markup ? plainText(v.html) : String(v ?? ""));
 /** ` name="value"` for each attribute with a value; true gives the bare name. @param {Record<string, unknown> | null} [attrs] */
+/** A unit stands inside its number box, at the right; the box keeps clear of that many characters. @param {string} P @param {unknown} unit */
+export function unitRoom(P, unit) {
+  const chars = unitChars(unit);
+  return chars ? `--${P}-unit-ch: ${chars}` : null;
+}
+/** Characters a unit takes, with the space before it. A percent sign is wide. @param {unknown} unit */
+export function unitChars(unit) {
+  const text = plainWords(unit);
+  return text ? roundTo(text.length + 0.8 + (text.split("%").length - 1) * 0.8, 0.1) : 0;
+}
 export const attrsOf = (attrs = {}) => Object.entries(attrs ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== false)
   .map(([k, v]) => (v === true ? ` ${k}` : ` ${k}="${escapeAttr(v)}"`)).join("");
