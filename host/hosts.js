@@ -67,7 +67,8 @@ export function createHosts({ module, words = {} }) {
       copy._destroyed = true;
       return copy;
     },
-    previewChanges(app, next, changes) { if (!editsDocument(app)) next(changes); },
+    // A closing window has no preview left, and the browser still fires the change of a box that had the focus.
+    previewChanges(app, next, changes) { if (app._preview && !editsDocument(app)) next(changes); },
     destroyPreview(app, next) { if (!editsDocument(app)) next(); },
     async processSubmitData(app, next, event, form, data, options = {}) {
       const window = windows.get(app);

@@ -351,3 +351,10 @@ test("a save that fails tells the user once, and the server's own refusal is lef
   await moment();
   expect(page.notices).toHaveLength(1);
 });
+
+test.each([["live", () => {}], ["not live", () => { page.game.user.isGM = false; }]])("%s: a box left half-typed fires its change as the window goes, when Foundry has dropped its preview", async (_, given) => {
+  given();
+  const { app } = await opened([]);
+  await app.close();
+  expect(() => app._previewChanges({ door: 1 })).not.toThrow();
+});
