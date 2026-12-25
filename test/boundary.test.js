@@ -25,8 +25,8 @@ test("lib loads without a page", async () => {
 const MAY_IMPORT = {
   foundry: ["lib"],
   session: ["lib", "foundry"],
-  host: ["lib", "foundry", "session"],
-  components: ["lib"]
+  components: ["lib"],
+  host: ["lib", "foundry", "session", "components"]
 };
 
 test.each(Object.entries(MAY_IMPORT))("%s imports only from itself and the folders below it", (folder, below) => {

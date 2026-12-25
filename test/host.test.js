@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
+import { createKit } from "../components/index.js";
 import { liveLightSheet } from "../host/light-sheet.js";
 import { contribute, hosts } from "../host/registry.js";
 import { installPage, kitLightSheet, lightDocument, moment, offerCopy, plainLightSheet, section, type, wallDocument, wallSheet } from "./host-page.js";
@@ -373,4 +374,53 @@ test("leaves a head section in the block that a kit pins at the top, with its fo
   await moment();
   expect(pinned.firstElementChild).toBe(name);
   expect(document.activeElement).toBe(name.querySelector('[type="number"]'));
+});
+
+/* Folding */
+
+const arrowsOf = el => el.querySelectorAll(':scope > legend > [class*="-chev"]').length;
+const twoRows = '<legend>Limits</legend><div class="form-group"><input name="a"></div><div class="form-group"><input name="b"></div>';
+const plain = (id, rest = {}) => ({ ...section("mod", id), mount(target) { target.innerHTML = `<fieldset id="${id}">${twoRows}</fieldset>`; return { destroy() {} }; }, ...rest });
+const roomy = app => { const { draw } = app; app.draw = source => ({ ...draw(source), body: `<fieldset class="limits">${twoRows}</fieldset>` }); return app; };
+
+test("Foundry's sections and a module's fold with no call from a module, and stay folded through a redraw and a new window", async () => {
+  localStorage.clear();
+  const { app, root } = await opened([plain("one")], roomy(wallSheet(wallDocument())));
+  await moment();
+  const limits = () => root.querySelector(".limits"), one = () => root.querySelector("#one");
+  expect([arrowsOf(limits()), arrowsOf(one())]).toEqual([1, 1]);
+  limits().querySelector("legend").click();
+  expect(limits().classList.contains("panel-collapsed")).toBe(true);
+  await app.render();
+  await moment();
+  expect([limits().classList.contains("panel-collapsed"), arrowsOf(limits()), arrowsOf(one())]).toEqual([true, 1, 1]);
+  await app.close();
+  const again = roomy(wallSheet(wallDocument()));
+  await again.render();
+  await moment();
+  expect(again.element.querySelector(".limits").classList.contains("panel-collapsed")).toBe(true);
+});
+
+test("a section with folds: false gets no arrow, from the host or from its own kit", async () => {
+  localStorage.clear();
+  const kit = createKit({ prefix: "pk", storeKey: "pk" });
+  const own = { ...section("mod", "own"), folds: false, mount(target, host) {
+    const made = kit.ui.section("pk:own", "Own", '<input name="c">');
+    target.append(made);
+    kit.ui.finish(host.app, made);
+    return { destroy() {} };
+  } };
+  const { root } = await opened([plain("still", { folds: false }), own, plain("folds")]);
+  await moment();
+  expect([root.querySelector("#still"), root.querySelector(".pk-section"), root.querySelector("#folds")].map(arrowsOf)).toEqual([0, 0, 1]);
+});
+
+test("a section that its own kit folds gets one arrow", async () => {
+  const { root } = await opened([plain("old", { mount(target) {
+    target.innerHTML = `<fieldset id="old">${twoRows}</fieldset>`;
+    target.querySelector("legend").dataset.pnCollapse = "fs:Limits";
+    return { destroy() {} };
+  } })]);
+  await moment();
+  expect(root.querySelector("#old .panel-chev")).toBeNull();
 });

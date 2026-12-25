@@ -85,6 +85,8 @@ export interface Contribution<K extends WindowKind = WindowKind> {
   /** Asked at each open and each redraw: a GM, a door, heights switched on. */
   when?(host: WindowHost<K>): boolean;
   mount(target: HTMLElement, host: WindowHost<K>): Mounted;
+  /** Whether the section folds from its titles. True when left out: the host adds the arrows and remembers what is folded. */
+  folds?: boolean;
   /** Sections this one replaces while it is shown. Their fields are hidden and take no part in saving. */
   standsInFor?: readonly SectionRef[];
   /** The section's settings. The session binds each field name to its store, its `commit` and its `follows`. */

@@ -1,3 +1,4 @@
+import { createFolds, UNFOLDED } from "../components/folds.js";
 import { fieldsNamed, namedFields, rowOf } from "../session/fields.js";
 import { LiveSession } from "../session/index.js";
 import { recordFocus, restoreFocus } from "./focus.js";
@@ -44,6 +45,7 @@ export class OpenWindow {
   /** @type {Map<string, HTMLLabelElement>} */ #switches = new Map();
   /** @type {Set<() => void>} */ #listeners = new Set();
   /** @type {Focus | null} */ #focus = null;
+  #folds;
   #given;
 
   /**
@@ -61,6 +63,7 @@ export class OpenWindow {
     this.app = app;
     this.document = app.document;
     this.kind = adapter.kind;
+    this.#folds = createFolds({ P: "panel", storeKey: `panel-kit.${adapter.kind}.collapsed` });
     this.session = new LiveSession({
       document: app.document, live, report, tell, userId: game.user.id,
       writable: () => isInWorld(app.document)
@@ -189,6 +192,13 @@ export class OpenWindow {
     this.#place(root);
     this.#retire(root);
     this.#marks.apply();
+    // A kit from before the host folds sections in a task of its own, queued beside this one. What it folds is left to it.
+    queueMicrotask(() => { if (!this.signal.aborted) this.#fold(root); });
+  }
+  /** @param {HTMLElement} root */
+  #fold(root) {
+    this.#guard("the sections could not be made to fold", () => this.#folds.makeDialogCollapsibles(this.app, root.querySelector(".window-content") ?? root));
+    if (root.querySelector(".panel-collapsed")) this.fit();
   }
 
   /** @template T @param {string} what @param {() => T} fn @returns {T | null} */
@@ -208,6 +218,7 @@ export class OpenWindow {
       if (section) continue;
       const target = root.ownerDocument.createElement("div");
       target.setAttribute(SECTION, key);
+      target.toggleAttribute(UNFOLDED, contribution.folds === false);
       const made = { contribution, target, mounted: null };
       this.#sections.set(key, made);
       fresh.push(made);

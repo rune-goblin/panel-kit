@@ -219,3 +219,20 @@ test("wall: a choice in Foundry's own row acts on this screen, and close takes i
   await close(gmPage, "wall");
   await expect.poll(light).toBe(before);
 });
+
+for (const [kind, titles] of Object.entries({ wall: ["Wall Restrictions", "Door Configuration", "Test section"], light: ["Light Placement", "Light Appearance", "Test section"] })) {
+  test(`${kind}: every section folds with no help from a module, and the window fits what is left`, async ({ gmPage: page }) => {
+    const sheet = await open(page, kind), heads = sheet.locator("fieldset > legend[data-panel-collapse]:visible");
+    await expect(heads).toHaveText(titles);
+    const height = async () => (await sheet.boundingBox()).height, before = await height();
+    for (const head of await heads.all()) await head.click();
+    await expect(sheet.locator("fieldset .form-group:visible")).toHaveCount(0);
+    expect(await height()).toBeLessThan(before);
+    await close(page, kind);
+    const again = await open(page, kind), folded = again.locator("fieldset.panel-collapsed > legend:visible");
+    await expect(folded).toHaveText(titles);
+    for (const title of titles) await folded.filter({ hasText: title }).click();
+    await expect(folded).toHaveCount(0);
+    await close(page, kind);
+  });
+}

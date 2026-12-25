@@ -114,6 +114,21 @@ test("the sections stand in today's order, once each, and after a redraw", async
   expect(await sectionOrder(sheet)).toEqual(today);
 });
 
+const folds = sheet => sheet.evaluate(root => [...root.querySelectorAll("fieldset")].filter(el => el.checkVisibility() && el.querySelectorAll(".form-group, [class$='-row']").length > 1)
+  .map(el => [el.querySelector(":scope > legend")?.textContent.trim(), el.querySelectorAll(':scope > legend > [class*="-chev"]').length]));
+
+for (const [kind, collection] of [["wall", "walls"], ["light", "lights"]]) {
+  test(`each section of the ${kind} window has one arrow, and after a redraw`, async ({ gm }) => {
+    test.skip(allOld, "the releases from before the host left some sections without one");
+    const sheet = await openWindow(gm, collection), wrong = async () => (await folds(sheet)).filter(([, arrows]) => arrows !== 1);
+    if (kind === "wall") expect((await folds(sheet)).length).toBeGreaterThan(2);
+    expect(await wrong()).toEqual([]);
+    await gm.evaluate(from => canvas.scene[from].contents[0].sheet.render(), collection);
+    await gm.waitForTimeout(300);
+    expect(await wrong()).toEqual([]);
+  });
+}
+
 test(`each change is written once, and close ${isLive ? "restores" : "keeps"} it`, async ({ gm }) => {
   const before = await stored(gm, "Wall"), sheet = await openWindow(gm, "walls");
   for (const [name, value, path, saved] of EDITS) {

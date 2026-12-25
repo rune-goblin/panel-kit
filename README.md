@@ -7,7 +7,7 @@ The code that Penumbra (`pn`), Slow Doors (`sd`), Wall Murals (`wm`) and Heightm
 | `lib/` | Shared code: plain functions and data | nothing outside `lib/` | any layer |
 | `foundry/` | Shared code that needs Foundry or PIXI | `lib/` | Foundry-facing layer (`host/`) |
 | `session/` | The live edits of one open wall or light window | `lib/`, `foundry/` | through `host/` |
-| `host/` | The windows that all modules share: sections, places, field handles | `lib/`, `foundry/`, `session/` | Foundry-facing layer (`host/`) |
+| `host/` | The windows that all modules share: sections, places, field handles | `lib/`, `foundry/`, `session/`, `components/` | Foundry-facing layer (`host/`) |
 | `components/` | Shared components: everything a user sees | `lib/` | `ui/` layer |
 
 `test/boundary.test.js` holds the kit to this table, and each module's dependency test holds the module to it.
@@ -318,8 +318,9 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
-- 4.0.0: one host and one editing session for the wall and light windows. The components are those of 3.0.0, unchanged.
+- 4.0.0: one host and one editing session for the wall and light windows. The components are those of 3.0.0.
   - **New:** `host/`, `session/`, `lib/settings.js` (`defineSchema`, `shownFacts`, `storedValue`), `lib/paths.js`, `foundry/operators.js`.
+  - **Folding:** the host folds every section of the wall and light windows, Foundry's own included, and remembers it. A contribution opts out with `folds: false`. `compact.makeDialogCollapsibles` is for windows outside the host.
   - **Tools:** `npm run typecheck`, `npm run test:e2e`, `npm run test:mix`, `npm run guide`.
 - 3.0.0 (2026-12-25; the tag 2.2.0 holds the same code): shared code and shared components stand apart. Files move and calls change, so a module follows `INSTALL.md` before it takes this tag.
   - **Folders:** `lib/`, `foundry/` and `components/`. `kit.js` is `components/index.js`, `fx.js` is `lib/motion.js`, and `FX_FIELDS` is in `components/motion-fields.js`. `FX_TEXT` is gone.

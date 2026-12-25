@@ -1,3 +1,4 @@
+import { foldCss } from "./folds.js";
 import { previewCss } from "./preview-css.js";
 import { KIT_REVISION, KIT_VERSION } from "./version.js";
 
@@ -42,13 +43,10 @@ ${s}.${p}-collapsed { padding-bottom: 0; border-bottom-color: transparent; borde
 ${s}.${p}-collapsed > :not(legend) { display: none !important; }
 ${s}:first-child { margin-top: 0.1rem; }
 
-.${p}-chev:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
 ${s} .${p}-field > input.${p}-swatch { flex: 0 0 2.2em; width: 2.2em; height: var(--${p}-ctl-h); padding: 0; }
 ${s} .${p}-field > button { flex: 0 0 auto; width: auto; height: var(--${p}-ctl-h); line-height: 1; margin: 0; }
 ${s} .${p}-note.${p}-note-warning { color: var(--color-level-warning, #e0a030); opacity: 1; }
-.${p}-chev { font-size: 0.7em; margin-right: 0.35em; transition: transform 120ms; vertical-align: 0.1em; }
-.${p}-collapsed > legend .${p}-chev, legend.${p}-collapsed .${p}-chev, .${p}-section-head.${p}-collapsed .${p}-chev, .${p}-sub-head.${p}-collapsed .${p}-chev { transform: rotate(-90deg); }
-/* Sub-groups (ui.sub), the legend's on/off box (ui.legend), handed-over parts (handOver). */
+${foldCss(p)}/* Sub-groups (ui.sub), the legend's on/off box (ui.legend), handed-over parts (handOver). */
 ${s} .${p}-sub { margin-top: 0.15rem; display: flex; flex-direction: column; gap: var(--${p}-row-gap); transition: opacity 120ms; }
 ${s} .${p}-sub[hidden] { display: none !important; }
 ${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 0.3em; font-size: var(--font-size-12, 12px); font-weight: 600; margin: 0.2rem 0 0; padding: 0 0 1px var(--${p}-sub-indent); border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
@@ -93,10 +91,10 @@ ${s} .${p}-row.${p}-row-sub > .${p}-label, .${p}-row.${p}-row-sub > .${p}-label 
 ${app} .window-content { padding: 0.5rem 0.75rem; gap: var(--${p}-section-gap); overflow-y: auto; }
 ${app} .window-content > form, ${app} .standard-form, ${app} .window-content > .standard-form > * { gap: var(--${p}-section-gap); }
 ${app} fieldset { margin: var(--${p}-section-margin) 0 0; padding: 0.2rem 0.6rem 0.4rem; gap: 0.2rem; }
-${app} fieldset > legend, ${app} .${p}-section-head { font-size: var(--${p}-title-size); font-weight: 600; padding: 0 0.3rem; margin: 0; line-height: var(--${p}-title-lh); cursor: pointer; user-select: none; }
+${app} fieldset > legend, ${app} :is(.${p}-section-head, .panel-section-head) { font-size: var(--${p}-title-size); font-weight: 600; padding: 0 0.3rem; margin: 0; line-height: var(--${p}-title-lh); cursor: pointer; user-select: none; }
 ${app} fieldset > legend { margin-left: var(--${p}-title-indent); }
-${app} fieldset > legend:not([data-${p}-collapse]) { cursor: default; }
-${app} .window-content :is(h2, h3, h4).${p}-section-head { font-size: var(--${p}-title-size); font-family: inherit; margin: 0.35rem 0 0.1rem; padding: 0 0 1px; border-bottom-width: 1px; line-height: 1.4; }
+${app} fieldset > legend:not(:has(> [class*="-chev"])) { cursor: default; }
+${app} .window-content :is(h2, h3, h4):is(.${p}-section-head, .panel-section-head) { font-size: var(--${p}-title-size); font-family: inherit; margin: 0.35rem 0 0.1rem; padding: 0 0 1px; border-bottom-width: 1px; line-height: 1.4; }
 ${app} .window-content p { margin: 0; }
 ${app} fieldset.${p}-collapsed { padding-bottom: 0; border-bottom-color: transparent; border-left-color: transparent; border-right-color: transparent; }
 ${app} fieldset.${p}-collapsed > :not(legend), ${app} .${p}-hidden-by-header { display: none !important; }

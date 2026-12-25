@@ -29,13 +29,13 @@ export { KIT_REVISION, KIT_VERSION } from "./version.js";
  */
 export function createKit({ prefix: P = "pk", storeKey, collapsedByDefault = /^$/, i18n = {}, tooltipDelay = 150 } = {}) {
   const c = name => `${P}-${name}`;
-  const { refit, helpIcon, helpOf, addHelp, isCollapsed, makeCollapsible } = createCollapse({ P, c, storeKey, collapsedByDefault });
+  const { refit, helpIcon, helpOf, addHelp, makeCollapsible, makeDialogCollapsibles } = createCollapse({ P, c, storeKey, collapsedByDefault });
   const { weighted, weightedOf, wireWeighted, weightedMarkup } = createWeighted({ P, c });
   const { fieldValue, showValue, setFieldValue, syncSlider, syncSwatch, kindOf, valueInForce } = createValues({ P, c, weightedOf });
   const { linkSliders, wireLinks, wireSteps, wireSwatches } = createWiring({ P, c, syncSlider, syncSwatch });
   const { nameControls, matchLabelColour } = createLabels({ P, c });
   const { dim, wireNeeds, followSelect, handOver } = createFollow({ P, c, valueInForce });
-  const { compact, footerSwitch } = createSheet({ P, c, addHelp, isCollapsed, makeCollapsible });
+  const { compact, footerSwitch } = createSheet({ P, c, addHelp, makeDialogCollapsibles });
   const { settings } = createSettings({ c, addHelp });
   const { ui } = createUi({
     P, c, helpIcon, makeCollapsible, weightedMarkup,
