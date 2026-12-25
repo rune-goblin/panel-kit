@@ -168,6 +168,7 @@ kit.keepScroll(app, root);                                           // last, on
 ```
 
 - **The legend's box is a named field.** Foundry's sheets submit every named field, so give it the *effective* value (the item's own setting, else the world default): a wrong default shown there gets saved.
+- **A slider's track keeps one shade.** On a dimmed row the label, box, unit and handle fade and the track stays. A dimmed row's handle is faded orange, and it still moves; a disabled slider's handle has grey edges.
 - **A sub-group that doesn't apply is dimmed once** (`<p>-na` on the sub-group; rows inside it aren't dimmed again). Its title stays a little brighter than its rows (titles at 0.75 of a brighter colour, rows at 0.7), and so do sub-group titles in a section whose on/off box is off, so the titles still read at a glance.
 - **Another module's kit section** (a `<x>-section` with its `data-<x>-key`, any prefix or kit version) is left alone by `compact.makeDialogCollapsibles`: it collapses itself.
 - **A box that folds** has its chevron in the top left corner and its left edge running down from it. Folded, it is its title and a straight line.
