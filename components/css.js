@@ -9,6 +9,7 @@ export function kitCss(p) {
   return `
 /* Panel kit v${KIT_VERSION} (rev ${KIT_REVISION}) (${p}) */
 ${s} { margin: var(--${p}-section-margin) 0 0; padding: 0.2rem 0.6rem 0.4rem; gap: 0.25rem; flex-shrink: 0; display: flex; flex-direction: column; }
+${s}:has(> legend), ${app} fieldset:has(> legend) { padding: 7px 14px 10px; }
 ${s} > legend { font-size: var(--${p}-title-size); font-weight: 600; padding: 0 0.3rem; margin-left: var(--${p}-title-indent); line-height: var(--${p}-title-lh); cursor: pointer; user-select: none; }
 ${s} .${p}-icon { margin-right: 0.35em; opacity: 0.8; }
 ${s} .${p}-grid { display: grid; grid-template-columns: var(--${p}-label-w) minmax(0, 1fr); align-items: center; gap: var(--${p}-row-gap) 0.5rem; }
@@ -48,8 +49,10 @@ ${s} .${p}-note.${p}-note-warning { color: var(--color-level-warning, #e0a030); 
 ${foldCss(p)}/* Sub-groups (ui.sub), the legend's on/off box (ui.legend), handed-over parts (handOver). */
 ${s} .${p}-sub { margin-top: 0.15rem; display: flex; flex-direction: column; gap: var(--${p}-row-gap); transition: opacity 120ms; }
 ${s} .${p}-sub[hidden] { display: none !important; }
-${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 0.3em; font-size: var(--font-size-12, 12px); font-weight: 600; margin: 0.2rem 0 0; padding: 0 0 1px var(--${p}-sub-indent); border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
+${s} .${p}-sub-head { display: flex; align-items: baseline; gap: 0.3em; font-size: var(--font-size-12, 12px); font-weight: 600; margin: 0.2rem 0 0; padding: 0 0 1px; border-bottom: 1px solid var(--${p}-line); cursor: pointer; user-select: none; }
 ${s} .${p}-sub-head > .${p}-help { margin-left: 0; }
+${s} .${p}-sub .${p}-label { padding-left: var(--${p}-sub-indent); }
+${s} .${p}-sub .${p}-row.${p}-row-sub.${p}-row-sub > .${p}-label { padding-left: calc(2 * var(--${p}-sub-indent)); }
 ${s} .${p}-sub-note { margin-left: auto; font-weight: 400; font-size: 0.92em; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 ${s} .${p}-sub.${p}-collapsed > :not(.${p}-sub-head) { display: none !important; }
 ${s}:is(.${p}-off, .${p}-na) .${p}-na, ${s} .${p}-sub.${p}-na .${p}-row.${p}-na, ${s} .${p}-sub.${p}-na .${p}-sub.${p}-na { opacity: 1; }   /* dimmed once, as a whole */

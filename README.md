@@ -158,7 +158,7 @@ The slider is out of the tab order: Tab goes box to box, and the arrow keys on a
 ### Sections: sub-groups, an on/off legend, handing over, scroll
 
 ```js
-section.innerHTML = kit.ui.legend(L("Legend"), { icon: "fas fa-hourglass-half", toggle: { name: name("enabled"), checked: effective.enabled } })
+section.innerHTML = kit.ui.legend(L("Legend"), { toggle: { name: name("enabled"), checked: effective.enabled } })
   + kit.ui.sub("sd:bars", L("Bars"), rows, { hint: L("BarsHint"), note: L("BarsTypes"), types: "swing,slide" })
   + kit.ui.sub("sd:glass", L("Glass"), glassRows, { hint: L("GlassHint") });
 kit.ui.finish(app, section);                                   // legend + sub-groups collapse, the box dims, sliders wired
@@ -170,7 +170,8 @@ kit.keepScroll(app, root);                                           // last, on
 - **The legend's box is a named field.** Foundry's sheets submit every named field, so give it the *effective* value (the item's own setting, else the world default): a wrong default shown there gets saved.
 - **A sub-group that doesn't apply is dimmed once** (`<p>-na` on the sub-group; rows inside it aren't dimmed again). Its title stays a little brighter than its rows (titles at 0.75 of a brighter colour, rows at 0.7), and so do sub-group titles in a section whose on/off box is off, so the titles still read at a glance.
 - **Another module's kit section** (a `<x>-section` with its `data-<x>-key`, any prefix or kit version) is left alone by `compact.makeDialogCollapsibles`: it collapses itself.
-- **Sub-group titles are indented** (`--<p>-sub-indent`, 0.9em; the line under them stays full width).
+- **A box that folds** has its chevron in the top left corner and its left edge running down from it. Folded, it is its title and a straight line.
+- **The rows of a sub-group are indented under its title** (`--<p>-sub-indent`, 0.9em, on the labels; the controls keep their column).
 - **Handed over, not hidden:** when the other module hands control back (its box unticked), the rows are right there.
 - **keepScroll** remembers each scroller in the window (by a stable key: its path of tag, first class and `data-tab`) when the *user* scrolls it (a scroll while a pointer is pressed, as on a dragged scroll bar, or within 600 ms of a wheel, key, pointer or touch), puts back any scroll the user didn't make, and restores the positions after each render. One keeper per window, shared by every module (and kit version) working in it, so Slow Doors and Wall Murals in the same wall window don't fight.
 - A pinned top block (`compact.pinTop`) also carries a shadow in the window colour over the scroller's top padding, for a scroller whose padding the kit didn't measure.
