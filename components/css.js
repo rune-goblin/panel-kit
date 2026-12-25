@@ -25,7 +25,7 @@ ${s} .${p}-field > input { flex: 1; min-width: 0; height: var(--${p}-ctl-h); pad
 ${s} .${p}-field > file-picker { flex: 1; min-width: 0; }
 ${s} .${p}-slide > .${p}-slider { height: var(--${p}-ctl-h); }
 /* The look, for every module at once: set --panel-kit-<name> on :root; for one module, --<prefix>-<name>. */
-:root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-num-w: var(--panel-kit-num-w, calc(4.2em + 0.4rem + var(--${p}-unit-w))); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-dial-size: var(--panel-kit-dial-size, calc(2 * var(--${p}-ctl-h) + var(--${p}-row-gap))); --${p}-row-gap: var(--panel-kit-row-gap, 2px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 1px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-dim: var(--panel-kit-dim, 0.45); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); }
+:root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-num-w: var(--panel-kit-num-w, calc(4.2em + 0.4rem + var(--${p}-unit-w))); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-dial-size: var(--panel-kit-dial-size, calc(2 * var(--${p}-ctl-h) + var(--${p}-row-gap) - 4px)); --${p}-row-gap: var(--panel-kit-row-gap, 2px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 1px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-dim: var(--panel-kit-dim, 0.45); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); }
 ${s} .${p}-readout, ${s} .${p}-unit { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
 ${s} .${p}-slide > .${p}-end { flex: 0 0 auto; font-size: 0.85em; opacity: 0.7; white-space: nowrap; }
 ${s} .${p}-row[hidden] { display: none; }
@@ -152,12 +152,12 @@ ${app} p.hint.${p}-hint-tip { display: none; }
 :is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wslider { flex: 1; min-width: 0; margin: 0; height: var(--${p}-ctl-h); }
 :is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wbox { flex: 0 0 var(--${p}-num-w); width: var(--${p}-num-w); min-width: 0; height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
 :is(.${p}-wslide, .${p}-weighted-fields) > input.${p}-wbox.${p}-wbox-wide { flex-basis: calc(var(--${p}-num-w) + 1.3em); width: calc(var(--${p}-num-w) + 1.3em); }
-/* The dial stands two rows high, with its label and box level with its top. */
+/* The dial and its margin stand two rows high, with the label and box at the top. */
 .${p}-row:has(> .${p}-turn) { align-items: start; }
 .${p}-turn { display: flex; align-items: flex-start; justify-content: flex-end; gap: 0.4rem; min-width: 0; }
 .${p}-turn > .${p}-turn-num { flex: 0 0 var(--${p}-num-w); width: var(--${p}-num-w); height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
 .${p}-turn > .${p}-unit { line-height: var(--${p}-ctl-h); }
-.${p}-dial { position: relative; flex: 0 0 auto; width: var(--${p}-dial-size); aspect-ratio: 1; box-sizing: border-box; border-radius: 50%; cursor: grab; touch-action: none; user-select: none;
+.${p}-dial { position: relative; flex: 0 0 auto; margin-block: 2px; width: var(--${p}-dial-size); aspect-ratio: 1; box-sizing: border-box; border-radius: 50%; cursor: grab; touch-action: none; user-select: none;
   background: var(--input-background-color, rgb(0 0 0 / 0.25)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
 .${p}-dial:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 70%, transparent); }
 .${p}-dial:active { cursor: grabbing; }
