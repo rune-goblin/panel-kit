@@ -281,6 +281,15 @@ test("14 not live: values and changes are reported, nothing is sent or restored,
   expect([doc.writes, saved("angle")]).toEqual([[], 16]);
 });
 
+test("not live: another user's change shows in the fields, so Update cannot send the value it replaced", () => {
+  const { doc, field, drag, session } = openWindow({ live: false });
+  doc.remote({ angle: 30, name: "theirs" });
+  expect([field("angle").value, field("name").value, session.get("angle")]).toEqual(["30", "theirs", 30]);
+  drag("angle", 31);
+  doc.remote({ angle: 40 });
+  expect(field("angle").value).toBe("31");
+});
+
 /* Values and fields */
 
 test("two sessions on one document: each GM's edit survives the other's close", async () => {

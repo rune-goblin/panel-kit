@@ -458,7 +458,7 @@ export class LiveSession {
       else this.#edits.delete(name);
     }
     if (drag) return this.#dragOn(name, drag);
-    if (this.live && !this.#isBusy(name)) this.#show(name, now ?? null);
+    if (!this.#isBusy(name)) this.#show(name, now ?? null);
     this.#tell({ name, value: now ?? null, previous: previous ?? null, phase: "change", origin });
   }
 
