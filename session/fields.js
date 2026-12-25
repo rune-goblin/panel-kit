@@ -1,3 +1,4 @@
+import { optionValue } from "../lib/choices.js";
 import { blank, isNum } from "../lib/numbers.js";
 import { same } from "../lib/paths.js";
 
@@ -73,7 +74,8 @@ function drawnValue(el) {
 
 /** Puts a value in a field. Answers false when it showed that value already. @param {Field} el @param {unknown} value */
 export function putValue(el, value) {
-  const shown = blank(value) ? drawnValue(el) : value;
+  const drawn = blank(value) ? drawnValue(el) : value;
+  const shown = el instanceof HTMLSelectElement && !el.multiple ? optionValue(el, String(drawn)) : drawn;
   if (el.type === "checkbox") {
     if (el.checked === !!shown) return false;
     el.checked = !!shown;

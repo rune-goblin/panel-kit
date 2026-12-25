@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { putValue } from "../session/fields.js";
 import { drawSection, field, kit, openSheet, type } from "./panel.js";
 
 const words = { fit: "Fit", fit_stretch: "Stretch", fit_cover: "Cover", tint: "Tint" };
@@ -14,12 +15,17 @@ test("an untouched select and colour save as blank", () => {
   expect(["fit", "tint", "size"].map(key => kit.fieldValue(field(section, key)))).toEqual([null, null, null]);
 });
 
-test("the blank choice names the default", () => {
-  expect([...field(draw(), "fit").options].map(o => o.textContent)).toEqual(["Default (Stretch)", "Stretch", "Cover"]);
+test("each choice shows once, and the default's saves as blank", () => {
+  const select = field(draw(), "fit");
+  expect([...select.options].map(o => [o.textContent, o.value])).toEqual([["Stretch", ""], ["Cover", "cover"]]);
+  expect(select.selectedOptions[0].textContent).toBe("Stretch");
 });
 
-test("a saved value equal to the default is kept as chosen", () => {
-  expect(field(draw({ fit: "stretch" }), "fit").value).toBe("stretch");
+test("a saved value equal to the default shows as the default's choice, drawn or set later", () => {
+  const drawn = field(draw({ fit: "stretch" }), "fit"), set = field(draw({ fit: "cover" }), "fit"), put = field(draw({ fit: "cover" }), "fit");
+  kit.setFieldValue(set, "stretch");
+  putValue(put, "stretch");
+  expect([drawn, set, put].map(select => [select.selectedOptions[0]?.textContent, kit.valueInForce(select)])).toEqual(Array(3).fill(["Stretch", "stretch"]));
 });
 
 test("a select with no default offers no blank choice", () => {

@@ -1,4 +1,5 @@
 import { blank, isNum } from "../lib/numbers.js";
+import { optionValue } from "../lib/choices.js";
 import { EDITS, fire } from "./events.js";
 import { sliderPlace } from "./resting.js";
 import { isHex } from "./text.js";
@@ -33,7 +34,7 @@ function showChoices(select, values) {
 
 function showText(el, v) {
   const text = blank(v) ? "" : String(v);
-  try { el.value = text; } catch { /* read-only element */ }
+  try { el.value = el.tagName === "SELECT" ? optionValue(el, text) : text; } catch { /* read-only element */ }
   PICKERS[el.tagName]?.(el, text);
 }
 

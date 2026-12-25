@@ -1,13 +1,11 @@
 import { blank, isNum, roundTo } from "../lib/numbers.js";
 
-export function createRows({ c, ui, defaultChoice = word => `Default (${word})` }) {
+export function createRows({ c, ui }) {
   /** The control for each kind of field description; the first whose key the description has. */
   const KINDS = {
-    /** With a default, the first choice is blank and names it, so a field left alone follows the default. */
+    /** The default's own choice is blank, so a field left alone follows the default. */
     options(f, { name, value, word }) {
-      const wordOf = o => word(`${f.key}_${o}`), choices = f.options.map(o => [o, wordOf(o)]);
-      if (blank(f.default)) return ui.select(name(f.key), value(f.key), choices);
-      return ui.select(name(f.key), value(f.key), [["", defaultChoice(wordOf(f.default))], ...choices], { default: f.default });
+      return ui.select(name(f.key), value(f.key), f.options.map(o => [o, word(`${f.key}_${o}`)]), { default: f.default });
     },
     pair(f, { name, value, word }) {
       const [x, y] = f.pair;

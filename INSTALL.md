@@ -25,7 +25,7 @@ This revision moves files and changes calls. A module on an earlier tag works on
 6. **Named options.** `ui.range(name, value, min, max, step, unit, opts)` → `ui.range(name, value, { min, max, step, unit, …opts })`. `ui.pair(nameX, nameY, x, y, opts)` → `ui.pair([nameX, x], [nameY, y], opts)`. `snapAxis(v, half, rotated, thr, labels)` → `snapAxis(v, { half, near, middleOnly, labels })`.
 7. **Dimming.** Replace each toggle of `<p>-na`, `<p>-idle` and `<p>-na-section` with `kit.dim(el, reason, on)`.
 8. **Escaping.** Pass plain words and units. Markup goes through `kit.raw`.
-9. **Blank dropdowns and colours.** Give `createKit` an `i18n.defaultChoice`. Check that each reader treats a blank as the default, and that Reset puts a blank.
+9. **Blank dropdowns and colours.** Check that each reader treats a blank as the default, and that Reset puts a blank.
 10. **Limits.** Add `free: true` to each field that takes values past its slider.
 11. **Slider defaults.** Read a weighted field's default from the field itself (`kit.valueInForce(el)`, `el.placeholder`), and set a new one with `kit.weightedOf(el).setDefault(v)`. Remove code that reads or writes the handle's `box.placeholder` or `slider.value`.
 12. **Removed.** `FX_VERSION`, `snapTo`, `headerSelector`, `marksIn`, `stackBelow`, `define()._test`, and `ctl`, `view`, `pinned`, `stage` and `retarget` on the preview window (use `pv.target()`). Update a snapshot of the motion shader: one comment in it changed.

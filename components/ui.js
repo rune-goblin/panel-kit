@@ -54,10 +54,11 @@ export function createUi({ P, c, helpIcon, makeCollapsible, weightedMarkup, wire
 
     checkbox: (name, checked, { cls = null, attrs = null } = {}) => `<input type="checkbox"${attrsOf({ class: cls, name, checked: !!checked, ...attrs })}>`,
     text: (name, value, { placeholder = null, attrs = null } = {}) => `<input type="text"${attrsOf({ name, value: value ?? "", placeholder, ...attrs })}>`,
-    /** options: [[value, words], …]. default: what a blank choice stands for, for the kit's own rules. */
+    /** options: [[value, words], …]. default: the option that a blank value stands for; it saves as blank. */
     select(name, current, options, { default: dflt } = {}) {
+      const isDefault = v => !blank(dflt) && String(v) === String(dflt), saved = v => (isDefault(v) ? "" : String(v ?? ""));
       return `<select${attrsOf({ class: c("span"), name, ...data("default", dflt) })}>${options.map(([v, label]) =>
-        `<option${attrsOf({ value: v ?? "", selected: String(current ?? "") === String(v ?? "") })}>${words(label)}</option>`).join("")}</select>`;
+        `<option${attrsOf({ value: saved(v), "data-stands-for": isDefault(v) ? v : null, selected: saved(current) === saved(v) })}>${words(label)}</option>`).join("")}</select>`;
     },
     /**
      * A number box with its unit. The box itself has no step, min or max: the browser refuses to save a form holding a

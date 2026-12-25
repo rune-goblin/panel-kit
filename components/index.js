@@ -23,8 +23,7 @@ export { KIT_REVISION, KIT_VERSION } from "./version.js";
  * - prefix: the module's class prefix ("pn", "sd", "hm").
  * - storeKey: localStorage key for remembered collapse state.
  * - collapsedByDefault: keys matching start closed (default: none).
- * - i18n: { menuError, menuHint, menuLabels } for the menu, defaultChoice: word => the first choice of a select with a
- *   default ("Default (Stretch)"); all localized.
+ * - i18n: { menuError, menuHint, menuLabels } for the menu, localized.
  * - tooltipDelay: ms before a (?) icon's tooltip shows (Foundry's own is 500).
  */
 export function createKit({ prefix: P = "pk", storeKey, collapsedByDefault = /^$/, i18n = {}, tooltipDelay = 150 } = {}) {
@@ -44,7 +43,7 @@ export function createKit({ prefix: P = "pk", storeKey, collapsedByDefault = /^$
   });
   const { menu } = createMenu({ P, c, i18n, setFieldValue, kindOf });
   const { installStyles } = createInstall({ P, c, tooltipDelay });
-  const { rows } = createRows({ c, ui, defaultChoice: i18n.defaultChoice });
+  const { rows } = createRows({ c, ui });
   const preview = createPreview({ P, c, installStyles, ui, menu, dim, fieldValue, showValue });
   return {
     version: KIT_VERSION, prefix: P, cls: c, installStyles,
