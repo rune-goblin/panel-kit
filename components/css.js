@@ -162,10 +162,11 @@ ${app} p.hint.${p}-hint-tip { display: none; }
 /* The scroll bar's room is always kept: no narrowing (and no jump of pinned parts) when one appears. */
 .application:is(.${p}-pinned-top, .${p}-pinned-footer) .window-content { scrollbar-gutter: stable; }
 
-/* An empty box is an outline, as Foundry's light theme draws it: its dark one is a square close to the window's own colour. The weight picks the outlined icon, which a bold title would fill in. Grey edges mean locked. */
-.application:has(${s}) input[type="checkbox"]:not(:checked, :indeterminate) { --checkbox-font-weight: 400 !important; }
-:is(.theme-dark .application:not(.theme-light), .application.theme-dark):has(${s}) input[type="checkbox"]:not(:checked, :indeterminate) { --checkbox-background-color: var(--color-light-5); }
-:is(.theme-dark .application:not(.theme-light), .application.theme-dark):has(${s}) input[type="checkbox"]:not(:checked, :indeterminate):disabled { --checkbox-background-color: #808080; }
+/* An empty box has a fine edge: Foundry's dark one is a square close to the window's own colour, and its icon's outline is 2px. The edge lies over the icon, which stays, unseen, so a tick moves nothing. Grey edges mean locked. */
+.application:has(${s}) input[type="checkbox"]:not(:checked, :indeterminate) { position: relative; --checkbox-background-color: transparent; }
+.application:has(${s}) input[type="checkbox"]:not(:checked, :indeterminate)::after { content: ""; position: absolute; left: 0; top: 0; width: calc(var(--checkbox-size) * 0.875); height: calc(var(--checkbox-size) * 0.875); box-sizing: border-box; border: 1px solid var(--color-dark-6); background: rgb(0 0 0 / 0.1); pointer-events: none; }
+:is(.theme-dark .application:not(.theme-light), .application.theme-dark):has(${s}) input[type="checkbox"]:not(:checked, :indeterminate)::after { border-color: var(--color-light-5); background: var(--color-cool-4); }
+:is(.theme-dark .application:not(.theme-light), .application.theme-dark):has(${s}) input[type="checkbox"]:not(:checked, :indeterminate):disabled::after { border-color: #808080; }
 /* Footer switch (footerSwitch): a labelled checkbox beside the submit button. */
 .${p}-footer-row { display: flex; align-items: center; gap: 0.4rem; }
 .${p}-footer-row > button[type="submit"] { flex: 1; }
