@@ -510,6 +510,12 @@ test("Update sends a stored field through its store and keeps its form name out"
   expect(session.submitData({ "h-top": 15, "h-bottom": 0, angle: 10 })).toEqual({ bounds: [0, 15] });
 });
 
+test("Update sends an emptied stored field as empty, whatever its field shows", () => {
+  const { change, session } = withHeights();
+  change("h-top", 15);
+  expect(session.submitData({ "h-top": null, "h-bottom": 0 })).toEqual({ bounds: [0, null] });
+});
+
 test("a store id used twice throws, and so does a setting whose store is missing", () => {
   const { session } = withHeights();
   expect(() => session.registerStore("mod.heights", heights)).toThrow("mod.heights");

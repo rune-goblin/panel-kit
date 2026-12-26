@@ -1,6 +1,6 @@
 {
   "name": "panel-kit",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "description": "Shared code (lib/, foundry/) and shared panel components (components/) for Penumbra, Slow Doors, Wall Murals and Heightmaps; each module installs it as an npm dependency",
   "type": "module",
   "scripts": {

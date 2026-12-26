@@ -1,4 +1,4 @@
-# Panel kit (v4, revision 4.0.1)
+# Panel kit (v4, revision 4.0.2)
 
 The code that Penumbra (`pn`), Slow Doors (`sd`), Wall Murals (`wm`) and Heightmaps (`hm`) share. It has five folders:
 
@@ -323,6 +323,7 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 4.0.2: the session splits into five files: the session itself, its edits, its form, its saving and its news. It behaves as before, and no call changes.
 - 4.0.1: two edits that a redraw by Foundry cut short are saved.
   - **Weighted sliders:** a value half typed in the box is saved when the box is left.
   - **Sliders:** a drag that the redraw ends saves the value it shows.
