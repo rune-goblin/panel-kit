@@ -25,7 +25,7 @@
   ],
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "foundry-test": "github:rune-goblin/foundry-test#0.12.3",
+    "foundry-test": "github:rune-goblin/foundry-test#0.13.1",
     "jsdom": "^29.1.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
