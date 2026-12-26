@@ -162,6 +162,10 @@ ${app} p.hint.${p}-hint-tip { display: none; }
 /* The scroll bar's room is always kept: no narrowing (and no jump of pinned parts) when one appears. */
 .application:is(.${p}-pinned-top, .${p}-pinned-footer) .window-content { scrollbar-gutter: stable; }
 
+/* An empty box is an outline, as Foundry's light theme draws it: its dark one is a square close to the window's own colour. The weight picks the outlined icon, which a bold title would fill in. Grey edges mean locked. */
+.application:has(${s}) input[type="checkbox"]:not(:checked, :indeterminate) { --checkbox-font-weight: 400 !important; }
+:is(.theme-dark .application:not(.theme-light), .application.theme-dark):has(${s}) input[type="checkbox"]:not(:checked, :indeterminate) { --checkbox-background-color: var(--color-light-5); }
+:is(.theme-dark .application:not(.theme-light), .application.theme-dark):has(${s}) input[type="checkbox"]:not(:checked, :indeterminate):disabled { --checkbox-background-color: #808080; }
 /* Footer switch (footerSwitch): a labelled checkbox beside the submit button. */
 .${p}-footer-row { display: flex; align-items: center; gap: 0.4rem; }
 .${p}-footer-row > button[type="submit"] { flex: 1; }
