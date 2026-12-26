@@ -1,4 +1,4 @@
-# Panel kit (v4, revision 4.0.0)
+# Panel kit (v4, revision 4.0.1)
 
 The code that Penumbra (`pn`), Slow Doors (`sd`), Wall Murals (`wm`) and Heightmaps (`hm`) share. It has five folders:
 
@@ -323,6 +323,9 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 4.0.1: two edits that a redraw by Foundry cut short are saved.
+  - **Weighted sliders:** a value half typed in the box is saved when the box is left.
+  - **Sliders:** a drag that the redraw ends saves the value it shows.
 - 4.0.0: one host and one editing session for the wall and light windows. The components are those of 3.0.0.
   - **New:** `host/`, `session/`, `lib/settings.js` (`defineSchema`, `shownFacts`, `storedValue`), `lib/paths.js`, `foundry/operators.js`.
   - **Folding:** the host folds every section of the wall and light windows, Foundry's own included, and remembers it. A contribution opts out with `folds: false`. `compact.makeDialogCollapsibles` is for windows outside the host.

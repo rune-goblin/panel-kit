@@ -580,6 +580,33 @@ test("after a redraw a field shows the change still on its way, and what arrived
   expect([field("angle").value, field("name").value]).toEqual(["20", "theirs"]);
 });
 
+const ROW = `<div class="m-row"><input type="range" class="slider"><input type="text" class="box"><input type="number" name="angle" value="10" hidden></div><input type="text" name="name" value="">`;
+
+test("a value that a box hands over as a redraw takes it out of the page is previewed, and saved when the box is left", async () => {
+  const { session, doc, form, change, saved } = openWindow({ html: ROW });
+  form.querySelector(".box").focus();
+  session.suspend();
+  change("angle", 20);
+  change("name", "drawn by a script");
+  expect(session.isTyping("angle")).toBe(true);
+  session.redrawn();
+  await moment();
+  expect([saved("angle"), saved("name"), doc.writes]).toEqual([20, "", []]);
+  form.querySelector('[name="name"]').focus();
+  await moment();
+  expect(doc.writes.map(({ changes }) => changes)).toEqual([{ angle: 20 }]);
+});
+
+test("a redraw ends a slider's drag, and its value is saved", async () => {
+  const { session, form, drag, values } = openWindow({ html: ROW });
+  form.querySelector(".slider").focus();
+  drag("angle", 15);
+  session.suspend();
+  session.redrawn();
+  await moment();
+  expect(values()).toEqual([{ angle: 15 }]);
+});
+
 test("a deleted document takes no write", async () => {
   const doc = new FakeDocument({ angle: 10 }), { LiveSession } = await import("../session/index.js");
   let there = true;

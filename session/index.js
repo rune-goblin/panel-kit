@@ -59,6 +59,8 @@ export class LiveSession {
   #acting = 0;
   #kept = false;
   #suspended = false;
+  /** The row that the user is in as the window is drawn again. @type {HTMLElement | null} */ #leaving = null;
+  /** Edits that the browser finished as their row left the page. @type {Map<string, { el: Field, value: unknown }>} */ #cut = new Map();
   /** Fields to show again once the window is back in the page. @type {Set<string>} */ #stale = new Set();
   /** Fields being set from code, whose events are not the user's. @type {Set<Field>} */ #quiet = new Set();
   /** What each hidden input was drawn with. A script that sets one sends no event. @type {WeakMap<Field, unknown>} */ #hidden = new WeakMap();
@@ -192,14 +194,19 @@ export class LiveSession {
 
   /** @param {Event} event @param {Phase} phase @param {HTMLElement} root */
   #onEdit(event, phase, root) {
-    if (this.state !== "open" || this.#suspended || this.#seen.has(event)) return;
+    if (this.state !== "open" || this.#seen.has(event)) return;
     this.#seen.add(event);
     const el = fieldOf(event, root);
     if (!el || this.#quiet.has(el) || el.disabled || el.readOnly) return;
     const name = el.getAttribute("name") ?? "";
-    if (this.#leftOut.has(name)) return;
+    if (this.#leftOut.has(name) || (this.#suspended && !this.#isCut(name, el))) return;
     const like = this.get(name) ?? this.opening(name);
     const value = fieldValue(el, { kind: this.#settings.get(name)?.stored.kind, like, empty: this.#source.blankOf(name), target: event.target });
+    if (this.#suspended) {
+      this.#typing.add(name);
+      this.#cut.set(name, { el, value });
+      return;
+    }
     if (phase === "input") {
       this.#typing.add(name);
       if (el instanceof HTMLInputElement && isHalfTyped(el)) return;
@@ -207,6 +214,9 @@ export class LiveSession {
     this.#take(name, value, phase);
     this.#show(name, value, phase, { except: el });
   }
+
+  /** A weighted slider's box keeps what is typed in it to itself until it is left. @param {string} name @param {Field} el */
+  #isCut(name, el) { return this.#cut.has(name) || (!this.#typing.has(name) && !!this.#leaving?.contains(el)); }
 
   /**
    * A field left with no `change` event, because its text or slider came back to where it was, or because a redraw
@@ -539,15 +549,26 @@ export class LiveSession {
   /* ---------- a redraw by Foundry ---------- */
 
   /** While its fields leave the page, their events are the browser's and no edit. */
-  suspend() { this.#suspended = true; }
+  suspend() {
+    this.#suspended = true;
+    const focused = this.#root?.ownerDocument.activeElement;
+    this.#leaving = focused && this.#root?.contains(focused) ? rowOf(focused) : null;
+  }
 
   /** Foundry drew its rows from the document, which lacks what is still on its way. */
   redrawn() {
     this.#suspended = false;
+    this.#leaving = null;
+    for (const [name, { el, value }] of this.#cut) {
+      this.#take(name, value, "input");
+      this.#show(name, value, "input", { except: el });
+    }
+    this.#cut.clear();
     for (const name of new Set([...this.#stale, ...this.#pending.keys(), ...this.#sending.keys(), ...this.#waiting.keys()])) if (!this.#typing.has(name)) this.#showSaved(name);
     this.#stale.clear();
     this.#markWaiting();
-    this.#settle();
+    // The browser ends a slider's drag as the slider leaves the page, though it has the focus again.
+    this.#settle(isSlider(this.#root?.ownerDocument.activeElement) ? this.#root : null);
     this.#noteHidden();
   }
 
@@ -646,6 +667,9 @@ export class LiveSession {
     }
   }
 }
+
+/** @param {Element | null | undefined} el */
+const isSlider = el => el?.tagName === "INPUT" && /** @type {HTMLInputElement} */ (el).type === "range";
 
 /** A number box that is empty while the user is in it, or holds a lone sign. @param {HTMLInputElement} el */
 function isHalfTyped(el) {

@@ -1,13 +1,16 @@
+import { createKit } from "./kit/components/index.js";
 import { contribute, hosts, liveLightSheet, offerHost, SESSION_OPTION } from "./kit/host/index.js";
 
 const ID = "panel-kit-fixture";
 const name = key => `flags.${ID}.${key}`;
+const kit = createKit({ prefix: "pkf", storeKey: `${ID}.collapsed` });
 
 const settings = [
   { key: "size", stored: { kind: "number", default: 0 } },
   { key: "tick", stored: { kind: "boolean", default: true } },
   { key: "fit", stored: { kind: "boolean", default: false }, follows: [name("fitted")] },
-  { key: "fitted", stored: { kind: "number", default: 0 } }
+  { key: "fitted", stored: { kind: "number", default: 0 } },
+  { key: "gain", stored: { kind: "number", default: 1 } }
 ];
 
 const saves = new Map();
@@ -26,7 +29,9 @@ function mount(target, host) {
     ${row("Tick", `<input type="checkbox" name="${name("tick")}" ${ticked(session.get(name("tick")) ?? true)}>`)}
     ${row("Fit", `<input type="checkbox" name="${name("fit")}" ${ticked(session.get(name("fit")))}>`)}
     ${row("Fitted", `<input type="number" name="${name("fitted")}" value="${session.get(name("fitted")) ?? ""}">`)}
+    ${kit.ui.row("Gain", "", kit.ui.range(name("gain"), session.get(name("gain")), { min: 0, max: 4, step: 0.01, placeholder: 1, curve: { mid: 1 } }))}
     ${row("Action", `<button type="button">Add one to the count</button>`)}</fieldset>`;
+  kit.ui.finish(host.app, target.querySelector("fieldset"));
   const readout = target.querySelector("output");
   const showSaves = () => { readout.textContent = `${saves.get(document.id) ?? 0} since the window opened; size ${session.get(name("size")) ?? 0}`; };
   const hook = `update${document.documentName}`, listener = Hooks.on(hook, changed => { if (changed === document) showSaves(); });
@@ -59,6 +64,7 @@ function drawOnMap(document) {
 offerHost({ module: ID });
 
 Hooks.once("init", () => {
+  kit.installStyles();
   for (const window of ["wall", "light"]) contribute({ ref: { module: ID, id: window }, window, place: "end", schema: { module: ID, name, text: key => key, settings }, mount });
   const { AmbientLightConfig } = foundry.applications.sheets, { DocumentSheetConfig } = foundry.applications.apps;
   DocumentSheetConfig.registerSheet(CONFIG.AmbientLight.documentClass, ID, liveLightSheet(AmbientLightConfig), { makeDefault: true, label: "Panel Kit Fixture" });

@@ -44,6 +44,7 @@ async function open(page, kind) {
 async function close(page, kind) {
   await page.evaluate(({ collection }) => canvas.scene[collection].contents[0].sheet.close(), KINDS[kind]);
 }
+const redraw = (page, kind) => page.evaluate(({ collection }) => canvas.scene[collection].contents[0].sheet.render(), KINDS[kind]);
 async function update(page, sheet) {
   await sheet.locator('button[type="submit"]').click();
   await expect(sheet).toHaveCount(0);
@@ -172,6 +173,32 @@ for (const kind of ["wall", "light"]) {
     await box.press("Tab");
     await expect.poll(async () => at(await onServer(gmPage, kind), flag("fitted"))).toBe(7);
     await expect(sheet.locator(`[name="${row}"]`)).toBeAttached();
+  });
+
+  test(`${kind}: a value half typed in a weighted slider's box is saved when the box is left, after a redraw by Foundry`, async ({ gmPage }) => {
+    const sheet = await open(gmPage, kind), box = sheet.locator(".pkf-wbox"), gain = async () => at(await onServer(gmPage, kind), flag("gain"));
+    await box.click();
+    await gmPage.keyboard.type("1.25");
+    await gmPage.keyboard.press("ArrowLeft");
+    await redraw(gmPage, kind);
+    await expect(box).toBeFocused();
+    expect(await box.evaluate(el => [el.value, el.selectionStart])).toEqual(["1.25", 3]);
+    expect(await writes(gmPage)).toEqual([]);
+    await box.press("Tab");
+    await expect.poll(gain).toBe(1.25);
+    await close(gmPage, kind);
+    expect(await gain()).toBeUndefined();
+  });
+
+  test(`${kind}: a redraw by Foundry under a slider's drag saves the value it shows, once`, async ({ gmPage }) => {
+    const sheet = await open(gmPage, kind);
+    await drag(gmPage, sheet, kind, { release: false });
+    const shown = Number(await sheet.locator(KINDS[kind].slider).inputValue());
+    await redraw(gmPage, kind);
+    await gmPage.mouse.up();
+    await expect.poll(async () => at(await onServer(gmPage, kind), KINDS[kind].path)).toBe(shown);
+    await expect(sheet.locator(KINDS[kind].slider)).toHaveValue(String(shown));
+    expect((await writes(gmPage)).length).toBe(1);
   });
 }
 
