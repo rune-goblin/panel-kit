@@ -1,9 +1,9 @@
 /** The last release of each module before the panel kit's host, and the kit it shipped with. */
 export const OLD = {
-  "wall-profile": { repo: "wall-profile-active", commit: "72c3b3e", kit: null },
-  "slow-doors": { repo: "slow-doors", commit: "ed8bf75", kit: "3.0.0" },
+  "wall-profile": { repo: "wall-profile-active", commit: "065f908", kit: null },
+  "slow-doors": { repo: "slow-doors", commit: "6602f2e", kit: "3.0.0" },
   "wall-murals": { repo: "wall-murals", commit: "440f7b0", kit: "3.0.0" },
-  penumbra: { repo: "penumbra", commit: "8650ac0", kit: "3.0.0" }
+  penumbra: { repo: "penumbra", commit: "5fb4496", kit: "3.0.0" }
 };
 
 /** The port each pairing's Foundry stands on, the modules at their old release, and the modules left out. */
