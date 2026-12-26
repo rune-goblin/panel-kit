@@ -19,14 +19,15 @@ ${s} .${p}-row > select.${p}-span { height: var(--${p}-ctl-h); }
 ${s} .${p}-row > :is(input:not([type="checkbox"]):not([type="range"]), select) { height: var(--${p}-ctl-h); padding-block: 0; }
 ${s} .${p}-row > input[type="range"] { width: 100%; margin: 0; }
 ${s} .${p}-row > input[type="checkbox"] { justify-self: start; margin: 0; }
-${s} .${p}-slide, ${s} .${p}-field { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
-${s} .${p}-slide > .${p}-slider { flex: 1; min-width: 0; margin: 0; }
-${s} .${p}-slide > .${p}-slide-num { flex: 0 0 var(--${p}-num-w); width: var(--${p}-num-w); height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
+.form-fields > .${p}-slide { flex: 1; }   /* ui.range in one of Foundry's own rows */
+:is(${s}, .form-fields) .${p}-slide, ${s} .${p}-field { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+:is(${s}, .form-fields) .${p}-slide > .${p}-slider { flex: 1; min-width: 0; margin: 0; }
+:is(${s}, .form-fields) .${p}-slide > .${p}-slide-num { flex: 0 0 var(--${p}-num-w); width: var(--${p}-num-w); height: var(--${p}-ctl-h); padding-block: 0; text-align: right; }
 ${s} .${p}-field > input { flex: 1; min-width: 0; height: var(--${p}-ctl-h); padding-block: 0; }
 ${s} .${p}-field > file-picker { flex: 1; min-width: 0; }
-${s} .${p}-slide > .${p}-slider { height: var(--${p}-ctl-h); }
+:is(${s}, .form-fields) .${p}-slide > .${p}-slider { height: var(--${p}-ctl-h); }
 /* The look, for every module at once: set --panel-kit-<name> on :root; for one module, --<prefix>-<name>. */
-:root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-num-w: var(--panel-kit-num-w, calc(4.2em + 0.4rem + var(--${p}-unit-w))); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-dial-size: var(--panel-kit-dial-size, calc(2 * var(--${p}-ctl-h) + var(--${p}-row-gap) - 4px)); --${p}-row-gap: var(--panel-kit-row-gap, 4px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 2px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-group-gap: var(--panel-kit-group-gap, 6px); --${p}-sub-row-indent: var(--panel-kit-sub-row-indent, 20px); --${p}-dim: var(--panel-kit-dim, 0.7); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); }
+:root { --${p}-unit-w: var(--panel-kit-unit-w, 1.9rem); --${p}-num-w: var(--panel-kit-num-w, calc(4.2em + 0.4rem + var(--${p}-unit-w))); --${p}-ctl-h: var(--panel-kit-ctl-h, 22px); --${p}-dial-size: var(--panel-kit-dial-size, calc(2 * var(--${p}-ctl-h) + var(--${p}-row-gap) - 4px)); --${p}-row-gap: var(--panel-kit-row-gap, 4px); --${p}-label-w: var(--panel-kit-label-w, 45%); --${p}-section-gap: var(--panel-kit-section-gap, 4px); --${p}-section-margin: var(--panel-kit-section-margin, 0px); --${p}-title-lh: var(--panel-kit-title-lh, 1.2); --${p}-title-size: var(--panel-kit-title-size, calc(var(--font-size-14, 14px) + 2px)); --${p}-title-indent: var(--panel-kit-title-indent, 0.9em); --${p}-setting-line-gap: var(--panel-kit-setting-line-gap, 7px); --${p}-setting-gap: var(--panel-kit-setting-gap, 16px); --${p}-sub-indent: var(--panel-kit-sub-indent, 0.9em); --${p}-group-gap: var(--panel-kit-group-gap, 6px); --${p}-sub-row-indent: var(--panel-kit-sub-row-indent, 20px); --${p}-dim: var(--panel-kit-dim, 0.7); --${p}-muted: var(--panel-kit-muted, 0.75); --${p}-surface: var(--panel-kit-surface, var(--color-cool-5, #1d1f24)); --${p}-line: var(--panel-kit-line, var(--color-border-light-2, rgba(128, 128, 128, 0.35))); --${p}-warning: var(--panel-kit-warning, var(--color-level-warning, #ee9b3a)); }
 ${s} .${p}-readout { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; opacity: var(--${p}-muted); }
 ${s} .${p}-slide > .${p}-end { flex: 0 0 auto; font-size: 0.85em; opacity: 0.7; white-space: nowrap; }
 ${s} .${p}-row[hidden] { display: none; }
@@ -45,7 +46,8 @@ ${s}:first-child { margin-top: 0.1rem; }
 
 ${s} .${p}-field > input.${p}-swatch { flex: 0 0 2.2em; width: 2.2em; height: var(--${p}-ctl-h); padding: 0; }
 ${s} .${p}-field > button { flex: 0 0 auto; width: auto; height: var(--${p}-ctl-h); line-height: 1; margin: 0; }
-${s} .${p}-note.${p}-note-warning { color: var(--color-level-warning, #e0a030); opacity: 1; }
+:is(.theme-light .application:not(.theme-dark), .application.theme-light) { --${p}-warning: var(--panel-kit-warning, #864300); }   /* Foundry's orange is too faint on parchment */
+${s} .${p}-note.${p}-note-warning { color: var(--${p}-warning); opacity: 1; }
 ${foldCss(p)}/* Sub-groups (ui.sub), the legend's on/off box (ui.legend), handed-over parts (handOver). */
 ${s} .${p}-sub { display: flex; flex-direction: column; gap: var(--${p}-row-gap); transition: opacity 120ms; }
 ${s} .${p}-sub[hidden] { display: none !important; }
@@ -197,6 +199,7 @@ ${app} p.hint.${p}-hint-tip { display: none; }
 :is(.${p}-slide, .${p}-field, .${p}-turn, .${p}-wslide, .${p}-weighted-fields) { --${p}-unit-gap: 0.4rem; gap: var(--${p}-unit-gap); }
 :is(.${p}-slide, .${p}-field, .${p}-turn, .${p}-wslide, .${p}-weighted-fields) > .${p}-unit { position: relative; z-index: 1; flex: 0 0 5rem; width: 5rem; margin-left: calc(-5rem - var(--${p}-unit-gap)); padding-right: 0.45rem; box-sizing: border-box; text-align: right; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9em; color: var(--color-form-label, inherit); opacity: 0.72; }
 :is(.${p}-slide, .${p}-field, .${p}-turn, .${p}-wslide, .${p}-weighted-fields) > input:is([type="number"], .${p}-wbox) { padding-right: calc(0.45rem + var(--${p}-unit-ch, 0) * 0.45em); }
+:is(input[data-${p}-word-default]:placeholder-shown, .${p}-wbox-word) ~ .${p}-unit { visibility: hidden; }
 .${p}-wvalue[hidden], .${p}-weighted-fields > input[hidden] { display: none !important; }
 
 .${p}-field-menu { position: fixed; z-index: 10000; min-width: 15rem; max-width: 24rem; padding: 0.25rem 0;

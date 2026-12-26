@@ -2,7 +2,7 @@ import { blank, isNum } from "../lib/numbers.js";
 import { once } from "./once.js";
 import { sliderPlace } from "./resting.js";
 import { wheelScrolls } from "./scroll.js";
-import { attrsOf, escapeAttr, words, unitRoom } from "./text.js";
+import { attrsOf, escapeAttr, words, unitRoom, wordDefault } from "./text.js";
 import { elementOf } from "./window.js";
 
 const isWeighted = ({ curve, zeroAt, end, snap, scale }) => !!(curve || end || snap) || zeroAt !== undefined || (isNum(scale) && Number(scale) !== 1);
@@ -68,7 +68,7 @@ export function createUi({ P, c, helpIcon, makeCollapsible, weightedMarkup, dial
      */
     number(name, value, { min, max, step, placeholder, unit = "", after = "" } = {}) {
       return `<div${attrsOf({ class: c("field"), style: unitRoom(P, unit) })}>
-        <input type="number"${attrsOf({ name, value: value ?? "", step: "any", ...data("min", min), ...data("max", max), ...data("step", step), placeholder })}>
+        <input type="number"${attrsOf({ name, value: value ?? "", step: "any", ...data("min", min), ...data("max", max), ...data("step", step), placeholder, ...wordDefault(P, placeholder) })}>
         ${after && !unit ? "" : `<span class="${c("unit")}">${words(unit)}</span>`}${after}
       </div>`;
     },
@@ -100,7 +100,7 @@ export function createUi({ P, c, helpIcon, makeCollapsible, weightedMarkup, dial
       const word = i => (ends ? `<span class="${c("end")}">${words(ends[i])}</span>` : "");
       return `<div${attrsOf({ class: classes(c("slide"), ends && c("ends")), style: unitRoom(P, unit) })}>
         ${word(0)}<input type="range"${attrsOf({ class: c("slider"), tabindex: -1, min, max, step, value: slideTo, ...data("for", name), ...data("rest", isNum(rest) ? rest : null) })}>${word(1)}
-        <input type="number"${attrsOf({ class: c("slide-num"), name, value: value ?? "", step: "any", ...data("step", step), ...limits, placeholder })}>
+        <input type="number"${attrsOf({ class: c("slide-num"), name, value: value ?? "", step: "any", ...data("step", step), ...limits, placeholder, ...wordDefault(P, placeholder) })}>
         <span class="${c("unit")}">${words(unit)}</span>
       </div>`;
     },

@@ -137,3 +137,13 @@ test("pinned parts take the window's solid colour, or the picture behind a windo
   kit.compact.pinFooter(form);
   expect([paper[0].includes("paper.jpg"), paper.slice(1), look()]).toEqual([true, ["transparent", "transparent"], ["", "rgb(11, 10, 19)", "rgb(11, 10, 19)"]]);
 });
+
+test("a change of theme repaints the pinned parts of an open window", async () => {
+  win.style.backgroundColor = "rgb(11, 10, 19)";
+  kit.compact.pinFooter(form);
+  win.style.backgroundColor = "rgb(220, 218, 205)";
+  document.body.classList.toggle("theme-light");
+  await Promise.resolve();
+  document.body.classList.toggle("theme-light");
+  expect(win.style.getPropertyValue("--pk-footer-bg")).toBe("rgb(220, 218, 205)");
+});

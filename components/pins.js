@@ -1,3 +1,5 @@
+import { followTheme } from "./theme.js";
+
 const SOLID = 0.9;   // a background at least this opaque hides what scrolls behind it
 
 /** "rgb(r, g, b)" / "rgba(r, g, b, a)" → its alpha (1 when none). */
@@ -36,7 +38,7 @@ export function createPins({ P, c }) {
   function pin(win, className) {
     win.classList.add(className);
     measurePadding(win);
-    matchWindowBg(win);
+    followTheme(win, `_${P}WindowBg`, matchWindowBg);
   }
 
   /**

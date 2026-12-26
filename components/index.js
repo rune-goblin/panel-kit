@@ -34,14 +34,14 @@ export function createKit({ prefix: P = "pk", storeKey, collapsedByDefault = /^$
   const { dialMarkup, syncDial, wireDials } = createDial({ P, c });
   const { fieldValue, showValue, setFieldValue, syncSlider, syncSwatch, kindOf, valueInForce } = createValues({ P, c, weightedOf, syncDial });
   const { linkSliders, wireLinks, wireSteps, wireSwatches } = createWiring({ P, c, syncSlider, syncSwatch });
-  const { nameControls, matchLabelColour } = createLabels({ P, c });
+  const { nameControls, followLabelColour } = createLabels({ P, c });
   const { dim, wireNeeds, followSelect, handOver } = createFollow({ P, c, valueInForce });
   const { compact, footerSwitch } = createSheet({ P, c, addHelp, makeDialogCollapsibles });
   const { settings } = createSettings({ c, addHelp });
   const { ui } = createUi({
     P, c, helpIcon, makeCollapsible, weightedMarkup, dialMarkup,
     wireControls: section => { for (const wire of [linkSliders, wireWeighted, wireSwatches, wireLinks, wireSteps, wireDials, nameControls]) wire(section); },
-    wireWindow: (win, section) => { wireNeeds(win, section); matchLabelColour(win, section); }
+    wireWindow: (win, section) => { wireNeeds(win, section); followLabelColour(section); }
   });
   const { menu } = createMenu({ P, c, i18n, setFieldValue, kindOf });
   const { installStyles } = createInstall({ P, c, tooltipDelay });

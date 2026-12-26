@@ -146,6 +146,10 @@ export class WeightedField {
     if (this.end) return this.end.value;
     return t === "" ? "" : undefined;
   }
-  /** The slider's own 0–1 position means nothing read aloud. */
-  #say(v) { this.slider.setAttribute("aria-valuetext", [this.#format(v) || this.box.placeholder, this.options.units].filter(Boolean).join(" ")); }
+  /** The slider's own 0–1 position means nothing read aloud. A word takes no unit. */
+  #say(v) {
+    const shown = this.#format(v) || this.box.placeholder, isWord = shown !== "" && !isNum(shown);
+    this.box.classList.toggle(this.options.wordClass, isWord);
+    this.slider.setAttribute("aria-valuetext", [shown, isWord ? "" : this.options.units].filter(Boolean).join(" "));
+  }
 }

@@ -77,7 +77,7 @@ export function createWeighted({ P, c }) {
     if (!real) return null;
     if (real[WKEY]) return real[WKEY];
     const { slider, box } = opts.slider && opts.box ? opts : placeBeside(real, opts.units);
-    const field = new WeightedField({ input: real, slider, box, options: { ...opts, units: plainWords(opts.units), wideClass: c("wbox-wide") } });
+    const field = new WeightedField({ input: real, slider, box, options: { ...opts, units: plainWords(opts.units), wideClass: c("wbox-wide"), wordClass: c("wbox-word") } });
     const handle = {
       slider, box, input: real,
       setRange: (min, max) => field.setRange(min, max),

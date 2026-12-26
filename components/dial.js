@@ -2,7 +2,7 @@ import { isNum, roundTo, withinLimits } from "../lib/numbers.js";
 import { EDITS, fireUsers } from "./events.js";
 import { once } from "./once.js";
 import { sliderPlace } from "./resting.js";
-import { attrsOf, unitRoom, words } from "./text.js";
+import { attrsOf, unitRoom, wordDefault, words } from "./text.js";
 
 const SNAP = 15, FINE = 0.1;
 const HUB_PX = 3;   // this near the middle a pointer has no direction
@@ -20,7 +20,7 @@ export function createDial({ P, c }) {
     const at = Number(sliderPlace({ value, placeholder }) ?? 0);
     return `<div${attrsOf({ class: c("turn"), style: unitRoom(P, unit) })}>
       <span${attrsOf({ class: c("dial"), "aria-hidden": "true", ...data, [`data-${P}-zero`]: zero, style: `--${P}-arm: ${at + zero}deg` })}><i class="${c("arm")}"></i></span>
-      <input type="number"${attrsOf({ class: c("turn-num"), name, value: value ?? "", step: "any", ...data, placeholder })}>
+      <input type="number"${attrsOf({ class: c("turn-num"), name, value: value ?? "", step: "any", ...data, placeholder, ...wordDefault(P, placeholder) })}>
       <span class="${c("unit")}">${words(unit)}</span>
     </div>`;
   }

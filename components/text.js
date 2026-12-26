@@ -1,4 +1,4 @@
-import { roundTo } from "../lib/numbers.js";
+import { blank, isNum, roundTo } from "../lib/numbers.js";
 /** @param {unknown} s */
 export const escapeAttr = s => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 /** @type {Record<string, string>} */
@@ -36,6 +36,8 @@ export function unitRoom(P, unit) {
   const chars = unitChars(unit);
   return chars ? `--${P}-unit-ch: ${chars}` : null;
 }
+/** Marks a box whose blank stands for a word ("Standing"), which takes no unit. @param {string} P @param {unknown} placeholder */
+export const wordDefault = (P, placeholder) => ({ [`data-${P}-word-default`]: !blank(placeholder) && !isNum(placeholder) });
 /** Characters a unit takes, with the space before it. A percent sign is wide. @param {unknown} unit */
 export function unitChars(unit) {
   const text = plainWords(unit);

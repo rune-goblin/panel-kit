@@ -63,3 +63,16 @@ test("the menu resets a weighted field to its default", () => {
     expect([input.value, kit.valueInForce(input)]).toEqual(["", 5]);
   });
 });
+
+test("a box that shows a word hides its unit, and a number brings it back", () => {
+  const { input, handle } = draw({ unit: "ft", curve: { mid: 20 }, end: { at: "max", value: null, label: "∞" } });
+  const isWord = () => handle.box.classList.contains("pk-wbox-word");
+  expect([isWord(), handle.slider.getAttribute("aria-valuetext")]).toEqual([true, "∞"]);
+  type(handle.box, "5");
+  expect([input.value, isWord(), handle.slider.getAttribute("aria-valuetext")]).toEqual(["5", false, "5 ft"]);
+});
+
+test.each([["Standing", true], [0, false]])("a dial or a plain box whose default is %s", (placeholder, isWord) => {
+  const section = drawSection(openSheet(), kit.ui.row("A", "", kit.ui.dial("a", "", { placeholder }) + kit.ui.number("b", "", { unit: "ft", placeholder })));
+  expect(["a", "b"].map(name => field(section, name).hasAttribute("data-pk-word-default"))).toEqual([isWord, isWord]);
+});

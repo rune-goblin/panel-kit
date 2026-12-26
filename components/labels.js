@@ -1,5 +1,6 @@
 import { once } from "./once.js";
 import { plainText, titleOf } from "./text.js";
+import { followTheme } from "./theme.js";
 
 const CONTROLS = 'input:not([type="hidden"]):not([hidden]), select, textarea';
 
@@ -33,11 +34,13 @@ export function createLabels({ P, c }) {
   }
 
   /** Our row labels take the colour of Foundry's own field labels in the same window, whatever the theme says it is. */
-  function matchLabelColour(win, section) {
-    const core = win.querySelector(`.form-group > label:not(.${c("label")})`);
-    const colour = core ? getComputedStyle(core).color : "";
-    if (colour) section.style.setProperty(`--${P}-label-colour`, colour);
+  function followLabelColour(section) {
+    followTheme(section, `_${P}LabelColour`, el => {
+      const core = el.closest(".application")?.querySelector(`.form-group > label:not(.${c("label")})`);
+      const colour = core ? getComputedStyle(core).color : "";
+      if (colour) el.style.setProperty(`--${P}-label-colour`, colour);
+    });
   }
 
-  return { nameControls, matchLabelColour };
+  return { nameControls, followLabelColour };
 }
