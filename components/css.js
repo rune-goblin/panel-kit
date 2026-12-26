@@ -68,7 +68,10 @@ ${s} .${p}-sub .${p}-pv-side.${p}-pv-side .${p}-row.${p}-row-sub > .${p}-label {
 ${s} .${p}-sub-note { margin-left: auto; font-weight: 400; font-size: 0.92em; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 ${s} .${p}-sub.${p}-collapsed > :not(.${p}-sub-head) { display: none !important; }
 ${s}:is(.${p}-off, .${p}-na) .${p}-na, ${s} .${p}-sub.${p}-na .${p}-row.${p}-na, ${s} .${p}-sub.${p}-na .${p}-sub.${p}-na { opacity: 1; }   /* dimmed once, as a whole */
-${s} > legend:has(> .${p}-legend-toggle) { display: flex; align-items: center; gap: 0.35em; }
+${s} > legend:has(> .${p}-legend-toggle) { display: flex; align-items: center; gap: 0.35em; min-height: 22px; }
+/* The font's capitals stand 1px above the middle of their line: the title comes down to its box, its arrow and the rule. */
+${s}${s} > legend:has(> .${p}-legend-toggle) { box-sizing: border-box; padding-top: 2px; }
+${s}${s} > legend:has(> .${p}-legend-toggle) > :is(.${p}-chev, .${p}-legend-toggle) { margin-top: -2px; }
 ${s} > legend > .${p}-legend-toggle { margin: 0; flex: 0 0 auto; }
 ${s}.${p}-off > :not(legend):not(.${p}-sub) { opacity: var(--${p}-dim); transition: opacity 120ms; }
 /* A dimmed sub-group keeps its title brighter than its rows, so the title still reads at a glance. */
@@ -162,6 +165,9 @@ ${app} p.hint.${p}-hint-tip { display: none; }
 /* The scroll bar's room is always kept: no narrowing (and no jump of pinned parts) when one appears. */
 .application:is(.${p}-pinned-top, .${p}-pinned-footer) .window-content { scrollbar-gutter: stable; }
 
+/* Foundry's icon stands on its box's own text line, off the middle of its row. With no text line, the box is its icon. */
+.application:has(${s}) input[type="checkbox"] { height: calc(var(--checkbox-size) * 0.875); font-size: 0; line-height: 0; }
+.application:has(${s}) input[type="checkbox"]::before, .application:has(${s}) input[type="checkbox"]::after { line-height: calc(var(--checkbox-size) * 0.875); }
 /* An empty box has a fine edge: Foundry's dark one is a square close to the window's own colour, and its icon's outline is 2px. The edge lies over the icon, which stays, unseen, so a tick moves nothing. Grey edges mean locked. */
 .application:has(${s}) input[type="checkbox"]:not(:checked, :indeterminate) { position: relative; --checkbox-background-color: transparent; }
 .application:has(${s}) input[type="checkbox"]:not(:checked, :indeterminate)::after { content: ""; position: absolute; left: 0; top: 0; width: calc(var(--checkbox-size) * 0.875); height: calc(var(--checkbox-size) * 0.875); box-sizing: border-box; border: 1px solid var(--color-dark-6); background: rgb(0 0 0 / 0.1); pointer-events: none; }
