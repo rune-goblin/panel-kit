@@ -1,4 +1,4 @@
-import { blank, isNum, roundTo, withinLimits } from "../lib/numbers.js";
+import { blank, isNum, roundTo, stepNear, withinLimits } from "../lib/numbers.js";
 import { SliderTravel } from "../lib/travel.js";
 import { fire } from "./events.js";
 import { arrowSteps } from "./keys.js";
@@ -87,8 +87,9 @@ export class WeightedField {
     this.box.select();
   }
   #drag(ev) {
+    const from = this.#start();
     scrub(ev, this.box, {
-      from: this.#start(), step: this.#stepSize(), hold: v => Number(this.#limit(v)),
+      from, step: stepNear(from, this.#stepSize()), hold: v => Number(this.#limit(v)),
       input: v => { this.#write(v); this.refresh(); },
       change: () => this.#fire("change")
     });

@@ -9,6 +9,10 @@ For the chat that maintains the module. You've been handed a new kit tag (see `K
 3. Bump `module.json`'s version, add a changelog line ("Panel kit <revision>: …", summarised from the revision list in `README.md`), and make sure `node_modules/panel-kit/` is in the release zip, all of it.
 4. Tell the user which checklist items you had to add, if any.
 
+## To 4.0.3
+
+Take the tag. No call changes. A drag on a weighted box that starts at a large number moves faster than before.
+
 ## To 4.0.2
 
 Take the tag. No call changes.

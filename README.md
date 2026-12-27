@@ -1,4 +1,4 @@
-# Panel kit (v4, revision 4.0.2)
+# Panel kit (v4, revision 4.0.3)
 
 The code that Penumbra (`pn`), Slow Doors (`sd`), Wall Murals (`wm`) and Heightmaps (`hm`) share. It has five folders:
 
@@ -153,7 +153,7 @@ h.setDefault(v);      // a live default, in shown units (null: none); a blank fi
 - `placeholder`: the default a blank field stands for, shown in the box. The named field carries it too, in its own units, so `valueInForce` and a preview's `num` read it as they read a plain field's. It has no use when the value of `end` is blank. `rest`: where the slider sits while the field is blank, for a default that is no number.
 - `units` (kit.weighted; `unit` in ui.range): text after the box, in the unit column.
 
-The slider is out of the tab order: Tab goes box to box, and the arrow keys on a box step it (Shift: ten steps). The field behind it takes any value (`step="any"`, no min / max: a value off its step would stop the form saving). Every change is set on the field with **input** while dragging and **change** on release or a typed value, as if typed there, so the module's own saving and previewing see it. Throttling saves while dragging stays in the module (it belongs with live editing). `linkSliders` leaves weighted rows alone (classes `<p>-wslide`, `<p>-wslider`, `<p>-wbox`, `<p>-wvalue`). `kit.weighted` removes `slim` from its Foundry row, so the slider spans like Foundry's slider rows.
+The slider is out of the tab order: Tab goes box to box, and the arrow keys on a box step it (Shift: ten steps). A drag on the box steps by `step`, or by about a hundredth of the number it starts at where that is more (1, 2 or 5 × a power of ten: 10 from 1000), so a drag moves a large number by a share of it. The field behind it takes any value (`step="any"`, no min / max: a value off its step would stop the form saving). Every change is set on the field with **input** while dragging and **change** on release or a typed value, as if typed there, so the module's own saving and previewing see it. Throttling saves while dragging stays in the module (it belongs with live editing). `linkSliders` leaves weighted rows alone (classes `<p>-wslide`, `<p>-wslider`, `<p>-wbox`, `<p>-wvalue`). `kit.weighted` removes `slim` from its Foundry row, so the slider spans like Foundry's slider rows.
 
 ### Sections: sub-groups, an on/off legend, handing over, scroll
 
@@ -323,6 +323,7 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 4.0.3: a drag on a weighted slider's box moves a large number by a share of it. It steps by `step`, or by about a hundredth of the number it starts at where that is more (10 from 1000). No call changes.
 - 4.0.2: the session splits into five files: the session itself, its edits, its form, its saving and its news. It behaves as before, and no call changes.
 - 4.0.1: two edits that a redraw by Foundry cut short are saved.
   - **Weighted sliders:** a value half typed in the box is saved when the box is left.

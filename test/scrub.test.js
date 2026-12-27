@@ -90,6 +90,17 @@ test("a weighted box that shows its end's word drags from that end", () => {
   expect(top.value).toBe("38");
 });
 
+test("a weighted box far up its range drags by a share of its number", () => {
+  const options = { min: 0, max: 200, step: 0.1, free: true, curve: { mid: 20 } };
+  const steps = [["a", 5, "5.2"], ["b", 60, "61"], ["c", 1000, "1020"], ["d", -1000, "-980"]].map(([name, from, to]) => {
+    const { box } = kit.weightedOf(field(draw(ui.range(name, from, options)), name));
+    drag(box, [8]);
+    drop();
+    return [box.value, to];
+  });
+  for (const [got, to] of steps) expect(got).toBe(to);
+});
+
 test("a disabled or read-only box stays as it is", () => {
   const box = field(draw(ui.number("n", 2, { step: 1 })), "n");
   box.readOnly = true;
