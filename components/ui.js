@@ -2,6 +2,7 @@ import { blank, isNum } from "../lib/numbers.js";
 import { once } from "./once.js";
 import { sliderPlace } from "./resting.js";
 import { wheelScrolls } from "./scroll.js";
+import { watchSlides } from "./slide.js";
 import { attrsOf, escapeAttr, words, unitRoom, wordDefault } from "./text.js";
 import { elementOf } from "./window.js";
 
@@ -140,6 +141,7 @@ export function createUi({ P, c, helpIcon, makeCollapsible, weightedMarkup, dial
       wireControls(section);
       wheelScrolls(section);
       wireWindow(elementOf(app) ?? section, section);
+      watchSlides(elementOf(app) ?? section, app).rest();
     }
   };
 

@@ -52,6 +52,42 @@
     ]
   };
 
+  const rows = {
+    ...wall, key: "rows", title: "Rows that show and hide",
+    steps: [
+      {
+        title: "Rows fade in and out", conditions: "The wall's window is open. In Test section, More is unticked and the row under it is Hide Gain.", you: "Tick More, watch, then untick it.",
+        expect: "Under More, Hide Gain moves down smoothly while Detail one and Detail two fade in, coming down one row's height behind an edge that uncovers them. Unticked, the same plays backwards.", pass: "Nothing jumps, either way.", fail: "A row jumps into place, or the Detail rows appear or vanish at once.",
+        setup: [sheet("Wall", "wall")]
+      },
+      {
+        title: "A tall block opens the same way", conditions: "The wall's window is open. In Test section, Advanced is unticked and the row under it is Action.", you: "Tick Advanced, watch, then untick it. Scroll down in the window if Advanced is out of view.",
+        expect: "Six rows fade in under Advanced as one block: Reach, Spread, Soft edge, Steps, Tint and Style. They come down one row's height, however far Action moves to make room, and go back the same way.", pass: "The six rows move one row together, and nothing jumps.", fail: "The rows travel further than one row, move apart from each other, or jump.",
+        setup: [sheet("Wall", "wall")]
+      },
+      {
+        title: "The ticked box stays put", conditions: "The wall's window is open. In Test section, More is unticked.", you: "Rest the pointer on the More box, then tick and untick it without moving the pointer.",
+        expect: "The More box stays under the pointer while the rows below it open and shut.", pass: "The box stays under the pointer.", fail: "The box moves away from the pointer.",
+        setup: [sheet("Wall", "wall")]
+      },
+      {
+        title: "The window keeps its height", conditions: "The wall's window is open at its own height, with Update at its foot. In Test section, More is unticked.", you: "Note where the window's bottom edge is, then tick More.",
+        expect: "The window's bottom edge and its Update button stay where they are, and the content above Update scrolls to reach the rows pushed down.", pass: "The window stays the same height.", fail: "The window grows taller.",
+        setup: [sheet("Wall", "wall")]
+      },
+      {
+        title: "A row the host hides slides", conditions: "The wall's window is open. In Test section, Hide Gain is unticked and the Gain row, with a slider, is under it.", you: "Tick Hide Gain, watch, then untick it.",
+        expect: "The Gain row goes up one row's height as it fades out, then Action stands under Hide Gain. Unticked, the Gain row fades in as it comes down.", pass: "The Gain row fades and travels both ways.", fail: "The Gain row vanishes or appears at once.",
+        setup: [sheet("Wall", "wall")]
+      },
+      {
+        title: "A window opens still", conditions: "The wall's window is closed.", you: "Press Open the window and watch Test section as it appears.",
+        expect: "Test section appears whole at once, with no row fading in or moving.", pass: "Nothing slides as the window opens.", fail: "A row slides open or shut as the window opens.",
+        setup: [], press: [{ label: "Open the window", actions: [sheet("Wall", "wall")], back: { label: "Close the window", actions: [close] } }]
+      }
+    ]
+  };
+
   const DIM = 0.1, BRIGHT = 1;
   const light = {
     key: "light", title: "A light's window", data: data(1),
@@ -78,5 +114,5 @@
     ]
   };
 
-  return guided.api.build({ test, report: { modules: [ID], settings: [], calls: [] }, scenes: [wall, light] });
+  return guided.api.build({ test, report: { modules: [ID], settings: [], calls: [] }, scenes: [wall, light, rows] });
 })();

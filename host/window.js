@@ -1,4 +1,5 @@
 import { createFolds, UNFOLDED } from "../components/folds.js";
+import { watchSlides } from "../components/slide.js";
 import { fieldsNamed, namedFields, rowOf } from "../session/fields.js";
 import { LiveSession } from "../session/index.js";
 import { recordFocus, restoreFocus } from "./focus.js";
@@ -154,7 +155,9 @@ export class OpenWindow {
     return () => { this.#listeners.delete(listener); };
   }
 
+  /** A window that a slide or the user gave a height keeps it. */
   fit() {
+    if (typeof this.app.position?.height === "number") return;
     try { this.app.setPosition({ height: "auto" }); }
     catch { /* the window is closing */ }
   }
@@ -165,6 +168,7 @@ export class OpenWindow {
   lift(parts) {
     const { root } = this;
     if (!root) return;
+    watchSlides(root, this.app).rest();
     this.#focus = recordFocus(root);
     this.session.suspend();
     const goes = parts?.map(part => root.querySelector(`[data-application-part="${part}"]`));
@@ -175,6 +179,7 @@ export class OpenWindow {
   drawn() {
     const first = !this.root, root = this.root = /** @type {HTMLElement} */ (this.app.element);
     installStyle(root.ownerDocument);
+    watchSlides(root, this.app).rest();
     if (first) this.session.watch(root);
     this.#mountSections(root);
     this.#placeSwitches();

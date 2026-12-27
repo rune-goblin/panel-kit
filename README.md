@@ -1,4 +1,4 @@
-# Panel kit (v4, revision 4.1.0)
+# Panel kit (v4, revision 4.2.0)
 
 The code that Penumbra (`pn`), Slow Doors (`sd`), Wall Murals (`wm`) and Heightmaps (`hm`) share. It has five folders:
 
@@ -180,6 +180,7 @@ kit.keepScroll(app, root);                                           // last, on
 - **Three levels of text:** a section's title is 16px, semi-bold and in Foundry's brightest text colour; a sub-group's is the size of its rows, bold and a shade under; a row's label is bold in the form label's colour, as Foundry's are. A line stands between two sub-groups, and between a section's own rows and the first. The rows start 6px past its text (`--<p>-sub-row-indent`, 20px, on the labels; the controls keep their column).
 - **Handed over, not hidden:** when the other module hands control back (its box unticked), the rows are right there.
 - **keepScroll** remembers each scroller in the window (by a stable key: its path of tag, first class and `data-tab`) when the *user* scrolls it (a scroll while a pointer is pressed, as on a dragged scroll bar, or within 600 ms of a wheel, key, pointer or touch), puts back any scroll the user didn't make, and restores the positions after each render. One keeper per window, shared by every module (and kit version) working in it, so Slow Doors and Wall Murals in the same wall window don't fight.
+- **Slides.** A row, sub-group, note or section that is shown opens in 150 ms (ease out): a mask grows from nothing to its full height, letting what follows down all the way, while the content inside comes down one row's height and fades in. Rows shown side by side are one block under one mask, at their full size. The content never travels more than a row (its shortest element, 32 px at most), whatever the block's height. What is hidden goes the same way back: up one row as it fades out, while the mask shuts. It needs no call: `ui.finish` and the window host watch the window for the `hidden` attribute and for the host's own hides (`host.field(name).hide`), so `el.hidden = …` and `followSelect(…, { hide: true })` slide as they are. One watcher per window, shared by every module (and kit version) working in it. The window keeps the height it has when a slide starts, and its content scrolls; `host.fit()` leaves a window that has a height alone. The control that the user just changed stays where it is: for rows above it the window's scroller makes up the difference. What a redraw shows or hides stays still (changes before the next frame after `ui.finish` or a redraw), as does everything for a user who asks for reduced motion. A hidden row keeps `hidden` while it goes; an inline `display` shows it until then.
 - **The wheel scrolls the page over a slider**, in every section `ui.finish` wires and in the whole of a window `keepScroll` keeps, Foundry's own sliders included. Elsewhere Foundry steps the slider.
 - A pinned top block (`compact.pinTop`) also carries a shadow in the window colour over the scroller's top padding, for a scroller whose padding the kit didn't measure.
 
@@ -327,6 +328,9 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 4.2.0: rows and sections that are shown or hidden slide. No call changes.
+  - **Slides:** in 150 ms a mask grows to the height of what is shown, which comes down one row inside it as it fades in; what is hidden goes the same way back. The `hidden` attribute and the host's hides both slide, with no call.
+  - **Window height:** a window keeps the height it has when a slide starts, and its content scrolls. `host.fit()` leaves a window that has a height alone, one that the user resized included.
 - 4.1.0: the maths that Wall Profile and Heightmaps share. No call changes.
   - **New:** `lib/segment.js`, `lib/lean.js`, `lib/cut.js`, `lib/holes.js`, and `revealTexture` in `foundry/render.js`. Each module had a copy.
 - 4.0.3: a drag on a weighted slider's box moves a large number by a share of it. It steps by `step`, or by about a hundredth of the number it starts at where that is more (10 from 1000). No call changes.
