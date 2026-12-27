@@ -1,3 +1,5 @@
+import { fillHoles } from "../lib/holes.js";
+
 export const alive = texture => !!texture && !texture.destroyed && !!texture.baseTexture && !texture.baseTexture.destroyed;
 
 /**
@@ -58,3 +60,44 @@ export const keepBefore = (box, child, sibling) => {
 
 export const keepAfter = (box, child, sibling) =>
   box.children[indexOfSibling(box.children, sibling) + 1] !== child && moveTo(box, child, children => indexOfSibling(children, sibling) + 1);
+
+const MAX_SIDE = 256;           // a copy's longest side (px)
+const copies = new WeakMap();   // base texture -> { texture, sx, sy } | null
+
+/**
+ * A token's art for the vision mask, and how much to scale a sprite of it to stand where the original would. The mask is
+ * blurred, which widens a see-through spot inside the art (a face's eyes) into a dark hole, so each image gets one copy with
+ * its small holes filled. `unreadable(err)` hears of an image whose pixels can't be read; the original stands in for it.
+ */
+export function revealTexture(texture, unreadable) {
+  const base = texture.baseTexture;
+  if (!base) return { texture, sx: 1, sy: 1 };
+  if (!copies.has(base)) {
+    let made = null;
+    try { made = makeCopy(texture); }
+    catch (err) { unreadable(err); }
+    copies.set(base, made);
+  }
+  return copies.get(base) ?? { texture, sx: 1, sy: 1 };
+}
+
+function makeCopy(texture) {
+  const src = texture.baseTexture.resource?.source;
+  if (!src) return null;
+  if (src instanceof HTMLVideoElement) return null;   // video: as it is
+  const f = texture.frame ?? { x: 0, y: 0, width: texture.width, height: texture.height };
+  if (!(f.width > 0 && f.height > 0)) return null;
+  const k = Math.min(1, MAX_SIDE / Math.max(f.width, f.height));
+  const w = Math.max(1, Math.round(f.width * k)), h = Math.max(1, Math.round(f.height * k));
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(src, f.x, f.y, f.width, f.height, 0, 0, w, h);
+  const img = ctx.getImageData(0, 0, w, h), px = img.data;
+  const alpha = new Uint8Array(w * h);
+  for (let i = 0; i < alpha.length; i++) alpha[i] = px[i * 4 + 3];
+  if (!fillHoles(alpha, w, h)) return null;      // nothing to fill: the original
+  for (let i = 0; i < alpha.length; i++) px[i * 4 + 3] = alpha[i];
+  ctx.putImageData(img, 0, 0);
+  return { texture: PIXI.Texture.from(c), sx: texture.width / w, sy: texture.height / h };
+}

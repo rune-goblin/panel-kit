@@ -1,6 +1,6 @@
 {
   "name": "panel-kit",
-  "version": "4.0.3",
+  "version": "4.1.0",
   "description": "Shared code (lib/, foundry/) and shared panel components (components/) for Penumbra, Slow Doors, Wall Murals and Heightmaps; each module installs it as an npm dependency",
   "type": "module",
   "scripts": {
@@ -25,6 +25,7 @@
   ],
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "clipper-lib": "^6.4.2",
     "foundry-test": "github:rune-goblin/foundry-test#0.14.0",
     "jsdom": "^29.1.1",
     "typescript": "^5.9.3",

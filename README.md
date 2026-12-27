@@ -1,4 +1,4 @@
-# Panel kit (v4, revision 4.0.3)
+# Panel kit (v4, revision 4.1.0)
 
 The code that Penumbra (`pn`), Slow Doors (`sd`), Wall Murals (`wm`) and Heightmaps (`hm`) share. It has five folders:
 
@@ -80,7 +80,11 @@ hosts().of(app)?.field("flags.wall-profile.top").lock("mural", "Set by the image
 | `lib/scale.js` | `weightedScale`, `snapNear0`: a weighted slider's curve and its steps near 0 |
 | `lib/travel.js` | `SliderTravel`: a weighted slider's whole travel, position to value and back |
 | `lib/motion.js` | The image motions (see *Image motion*) |
-| `foundry/render.js` | `alive`, `sizedTarget`, `dropTarget`, `restoreTargetAfter` for render textures; `keepFirst`, `keepLast`, `keepBefore`, `keepAfter` for a child's place in a container |
+| `lib/segment.js` | `nearestShare(o, a, b)`, `segmentDistance(o, a, b)`: a point and the segment a-b |
+| `lib/lean.js` | `leanFade(d, rangePx)`, `eyeLeanPoint(o, segs, reach, rangePx)`: where an eye leans to over low walls or ledges |
+| `lib/cut.js` | `cutPolygon(points, hidden, origin, ClipperLib)`, `subtract(pieces, hidden, ClipperLib)`: a vision shape minus its hidden ground, as `{ outer, holes }` pieces |
+| `lib/holes.js` | `fillHoles(alpha, w, h)`: small enclosed holes in an alpha channel |
+| `foundry/render.js` | `alive`, `sizedTarget`, `dropTarget`, `restoreTargetAfter` for render textures; `keepFirst`, `keepLast`, `keepBefore`, `keepAfter` for a child's place in a container; `revealTexture(texture, unreadable)` for a token's art in the vision mask |
 
 ## Shared components
 
@@ -323,6 +327,8 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 4.1.0: the maths that Wall Profile and Heightmaps share. No call changes.
+  - **New:** `lib/segment.js`, `lib/lean.js`, `lib/cut.js`, `lib/holes.js`, and `revealTexture` in `foundry/render.js`. Each module had a copy.
 - 4.0.3: a drag on a weighted slider's box moves a large number by a share of it. It steps by `step`, or by about a hundredth of the number it starts at where that is more (10 from 1000). No call changes.
 - 4.0.2: the session splits into five files: the session itself, its edits, its form, its saving and its news. It behaves as before, and no call changes.
 - 4.0.1: two edits that a redraw by Foundry cut short are saved.
