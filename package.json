@@ -6,6 +6,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --checkJs --strict --noEmit -p tsconfig.json",
+    "pretest:e2e": "foundry-test upgrade --for-tests",
     "test:e2e": "cd test/fixture && playwright test",
     "test:mix": "node test/mix/run.js",
     "guide": "cd test/fixture && foundry-test guide test/scenes/live-editing-check-macro.js",
@@ -26,7 +27,7 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "clipper-lib": "^6.4.2",
-    "foundry-test": "github:rune-goblin/foundry-test#0.14.0",
+    "foundry-test": "github:rune-goblin/foundry-test",
     "jsdom": "^29.1.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
