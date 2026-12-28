@@ -1,5 +1,5 @@
 import { isNum, roundTo, withinLimits } from "../lib/numbers.js";
-import { EDITS, fireUsers } from "./events.js";
+import { EDITS, fireUsers, isFoundrysMove } from "./events.js";
 import { once } from "./once.js";
 import { sliderPlace } from "./resting.js";
 import { attrsOf, unitRoom, wordDefault, words } from "./text.js";
@@ -59,7 +59,10 @@ export function createDial({ P, c }) {
       if (box.value !== before) fireUsers(box, "change");
     };
     const listen = { signal: done.signal, capture: true };
-    page.addEventListener("pointermove", ev => { if (ev.buttons) point(ev); else end(); }, listen);
+    page.addEventListener("pointermove", ev => {
+      if (isFoundrysMove(ev)) return;
+      if (ev.buttons) point(ev); else end();
+    }, listen);
     page.addEventListener("pointerup", end, listen);
     page.addEventListener("pointercancel", end, listen);
     // The row's label and a text selection stay out of it.

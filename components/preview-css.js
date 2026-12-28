@@ -1,4 +1,4 @@
-/** The preview's CSS for one prefix (part of kitCss). */
+/** The preview's CSS for one prefix (part of kitCss). @param {string} p */
 export function previewCss(p) {
   return `
 /* Preview card and window (kit.preview). */

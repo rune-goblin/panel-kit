@@ -27,6 +27,17 @@ test("a drag steps the box as it moves and changes once, on release", () => {
   expect(box.value).toBe("4.5");
 });
 
+test("Foundry's own pointermove on the canvas leaves the drag going", () => {
+  const box = field(draw(ui.number("n", 2, { step: 1 })), "n"), canvas = document.body.appendChild(document.createElement("canvas"));
+  drag(box, [4]);
+  pointer(canvas, "pointermove", 300, { buttons: 0 });
+  canvas.remove();
+  expect(heard).toEqual([["input", "n", "3"]]);
+  pointer(document, "pointermove", 108);
+  drop();
+  expect(heard.slice(1)).toEqual([["input", "n", "4"], ["change", "n", "4"]]);
+});
+
 test("a click types in the box, and a drag in the box being typed in leaves its number", () => {
   const box = field(draw(ui.number("n", 2, { step: 1 })), "n");
   drag(box, [2]);

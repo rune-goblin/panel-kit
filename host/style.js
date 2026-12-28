@@ -1,11 +1,11 @@
-import { foldCss } from "../components/folds.js";
+import { kitCss } from "../components/css.js";
 import { WAITING } from "../session/index.js";
 
 export const HIDE = "data-panel-hide";
 export const DIM = "data-panel-dim";
 export const SECTION = "data-panel-section";
 
-const CSS = `${foldCss("panel")}
+const CSS = `${kitCss("panel")}
 [data-panel-collapse] { cursor: pointer; user-select: none; }
 fieldset.panel-collapsed { padding-bottom: 0 !important; border-bottom-color: transparent !important; border-inline-color: transparent !important; }
 fieldset.panel-collapsed > :not(legend), .panel-hidden-by-header { display: none !important; }

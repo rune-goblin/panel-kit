@@ -28,6 +28,16 @@ test("the arm follows the pointer clockwise from up, and the box changes once, o
   expect(box.value).toBe("-90");
 });
 
+test("Foundry's own pointermove on the canvas leaves the turn going", () => {
+  const { dial } = draw(), canvas = document.body.appendChild(document.createElement("canvas"));
+  at(dial, "pointerdown", 10, 0);
+  at(canvas, "pointermove", 0, 10, { buttons: 0 });
+  canvas.remove();
+  expect(heard).toEqual([["input", "90"]]);
+  at(document, "pointerup", 10, 0);
+  expect(heard.slice(1)).toEqual([["change", "90"]]);
+});
+
 test("Shift snaps to 15 degrees and Alt turns by tenths", () => {
   const { box, dial } = draw();
   at(dial, "pointerdown", 100, -90, { shiftKey: true });

@@ -2,7 +2,7 @@ import { foldCss } from "./folds.js";
 import { previewCss } from "./preview-css.js";
 import { KIT_REVISION, KIT_VERSION } from "./version.js";
 
-/** The kit's CSS for one prefix (injected by installStyles; also handy for tests). */
+/** The kit's CSS for one prefix (injected by installStyles; also handy for tests). @param {string} p */
 export function kitCss(p) {
   const s = `.${p}-section`;
   const app = `.application.${p}-compact`;

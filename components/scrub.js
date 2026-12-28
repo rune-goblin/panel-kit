@@ -1,11 +1,12 @@
 import { roundTo } from "../lib/numbers.js";
+import { isFoundrysMove } from "./events.js";
 
 const START_PX = 3;   // a press that moves less than this is a click
 const STEP_PX = 4;
 const COARSE = 10, FINE = 0.1;
 
 const speedOf = ev => (ev.shiftKey ? COARSE : ev.altKey ? FINE : 1);
-const canDrag = (box, ev) => ev.button === 0 && !box.disabled && !box.readOnly && box.ownerDocument.activeElement !== box;
+const canDrag = (box, ev) => ev.button === 0 && !box.matches(":disabled") && !box.readOnly && box.ownerDocument.activeElement !== box;
 
 /**
  * Sets a number box by dragging it sideways: right raises, left lowers, one step every 4 px (Shift: ten times as fast,
@@ -19,6 +20,7 @@ export function scrub(ev, box, { from, step, hold, input, change }) {
   let lastX = startX, steps = 0, value = from, dragging = false;
 
   const move = next => {
+    if (isFoundrysMove(next)) return;
     if (!next.buttons) return end();
     if (!dragging && Math.abs(next.clientX - startX) < START_PX) return;
     if (!dragging) begin();

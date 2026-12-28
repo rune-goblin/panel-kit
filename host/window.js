@@ -1,4 +1,5 @@
 import { createFolds, UNFOLDED } from "../components/folds.js";
+import { createFoundryNumbers } from "../components/foundry-numbers.js";
 import { watchSlides } from "../components/slide.js";
 import { fieldsNamed, namedFields, rowOf } from "../session/fields.js";
 import { LiveSession } from "../session/index.js";
@@ -23,6 +24,7 @@ import { installStyle, SECTION } from "./style.js";
  * @property {(root: HTMLElement, place: string, placed: HTMLElement[]) => Anchor | null} anchor
  * @property {(root: HTMLElement, ref: SectionRef) => HTMLElement | null} oldSection a section that a release from before the host drew
  * @property {{ schema: Schema, stores: Readonly<Record<string, Store>> }} [own] Foundry's own fields that a store keeps
+ * @property {Readonly<Record<string, object>>} [ranges] sliders for number boxes of Foundry's own, by field name
  * @property {(document: any) => Record<string, unknown>} shape what a drag on the canvas changes, by field name
  */
 /** @typedef {{ contribution: Contribution<any>, target: HTMLElement, mounted: Mounted | null }} Section */
@@ -47,6 +49,7 @@ export class OpenWindow {
   /** @type {Set<() => void>} */ #listeners = new Set();
   /** @type {Focus | null} */ #focus = null;
   #folds;
+  #numbers;
   #given;
 
   /**
@@ -65,6 +68,7 @@ export class OpenWindow {
     this.document = app.document;
     this.kind = adapter.kind;
     this.#folds = createFolds({ P: "panel", storeKey: `panel-kit.${adapter.kind}.collapsed` });
+    this.#numbers = createFoundryNumbers({ P: "panel", ranges: adapter.ranges });
     this.session = new LiveSession({
       document: app.document, live, report, tell, userId: game.user.id,
       writable: () => isInWorld(app.document)
@@ -180,6 +184,7 @@ export class OpenWindow {
     const first = !this.root, root = this.root = /** @type {HTMLElement} */ (this.app.element);
     installStyle(root.ownerDocument);
     watchSlides(root, this.app).rest();
+    this.#guard("Foundry's own numbers could not be made to drag", () => this.#numbers.dress(this.document, root));
     if (first) this.session.watch(root);
     this.#mountSections(root);
     this.#placeSwitches();

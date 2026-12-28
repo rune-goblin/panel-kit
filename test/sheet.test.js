@@ -101,8 +101,12 @@ test("a held scroll bar keeps its scroll however long the drag, and a scroll aft
   kit.keepScroll(app(), form);
   content.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, buttons: 1 }));
   expect([scrollTo(1100, 50), scrollTo(3000, 200), scrollTo(9000, 400)]).toEqual([50, 200, 400]);
+  const canvas = document.body.appendChild(document.createElement("canvas"));
+  canvas.dispatchEvent(new MouseEvent("pointermove", { bubbles: true, buttons: 0 }));
+  canvas.remove();
+  expect(scrollTo(9900, 450)).toBe(450);
   document.dispatchEvent(new MouseEvent("pointermove", { buttons: 0 }));
-  expect(scrollTo(9700, 0)).toBe(400);
+  expect(scrollTo(10600, 0)).toBe(450);
   now.mockRestore();
 });
 

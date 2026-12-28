@@ -47,5 +47,7 @@ export const wall = {
     schema: { module: "foundry", name: key => key, text: key => key, settings: ENDS.map(key => ({ key, stored: { kind: "number", default: 0 }, store: "ends" })) },
     stores: { ends }
   },
+  // Foundry gives a door's duration no maximum.
+  ranges: { "animation.duration": { min: 100, max: 5000, curve: { mid: 1000 }, step: 50, free: true } },
   shape: ({ c }) => Object.fromEntries(ENDS.map((name, i) => [name, c[i]]))
 };

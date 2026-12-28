@@ -60,6 +60,7 @@ hosts().of(app)?.field("flags.wall-profile.top").lock("mural", "Set by the image
 - **Election.** Each copy of the kit in the page offers its host. On `setup` the newest minor, then the newest patch, is built, and every copy uses it. `host/version.js` holds the host's own version, apart from the kit's.
 - **Section.** `mount(target, host)` draws from `host.session` alone, because the host may mount it again at any moment. The host keeps `target` through Foundry's redraws, with the focus and the unfinished text.
 - **Editing.** A drag changes the document on this client alone. The `change` at its end saves. Update keeps the edits, and close puts each edited field back. `host.session.subscribe` tells a module what changed, and the module draws its own effects on the map.
+- **Foundry's own numbers.** The host gives each of them the kit's drag, once for the window, whichever modules are on. A range picker becomes a weighted slider and box with the picker's range; a plain number box keeps its place. The document's schema tells Foundry's fields from a module's, so a field that a later Foundry adds is taken too. Each one carries `data-panel-number`. A module may still call `kit.weighted` on a number box, as Penumbra does for a light's elevation.
 - **Light sheet.** `liveLightSheet(AmbientLightConfig)` gives a sheet class whose edits are live. Register it, or a subclass. Foundry's own light sheet keeps Foundry's saving.
 - **Old neighbours.** `hosts().standDown("wall", reason)` leaves the saving to a module from before the host. The host finds the sections of those releases by their markup, under `slow-doors.heights`, `slow-doors.door`, `wall-murals.mural` and any id of `wall-profile`.
 - **libWrapper** is required: the chosen host wraps five methods of `WallConfig` under its module's id.
@@ -328,6 +329,7 @@ And in Slow Doors, waiting for a second panel: the macro entry list (rows of sel
 ## Version
 
 Revisions (`KIT_REVISION`, also on the injected style sheet as `data-kit-revision`):
+- 4.3.0: in the wall and light windows, Foundry's own numbers drag, and its range pickers are the kit's slider and box. The host does it, so no call changes. A box inside a disabled fieldset no longer drags. A drag on a number box or a dial saves on release alone: the `pointermove` that Foundry sends its canvas as a light changes used to end it.
 - 4.2.0: rows and sections that are shown or hidden slide. No call changes.
   - **Slides:** in 150 ms a mask grows to the height of what is shown, which comes down one row inside it as it fades in; what is hidden goes the same way back. The `hidden` attribute and the host's hides both slide, with no call.
   - **Window height:** a window keeps the height it has when a slide starts, and its content scrolls. `host.fit()` leaves a window that has a height alone, one that the user resized included.

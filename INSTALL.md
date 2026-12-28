@@ -9,6 +9,10 @@ For the chat that maintains the module. You've been handed a new kit tag (see `K
 3. Bump `module.json`'s version, add a changelog line ("Panel kit <revision>: …", summarised from the revision list in `README.md`), and make sure `node_modules/panel-kit/` is in the release zip, all of it.
 4. Tell the user which checklist items you had to add, if any.
 
+## To 4.3.0
+
+Take the tag. No call changes. In the wall and light windows the host turns each of Foundry's `<range-picker>`s into a hidden number input beside a slider and box, and lets its number boxes drag. Look for code and tests that read a picker, or that take a row for hidden because its named field is. Remove a module's own slider on `animation.duration` or on a range picker.
+
 ## To 4.2.0
 
 Take the tag. No call changes. Rows and sections that a module shows or hides (`el.hidden = …`, `followSelect(…, { hide: true })`, `host.field(name).hide`) slide open and shut. The window keeps its height from the first slide on and its content scrolls, so check each window that shows rows: the rows shown are reached by scrolling, and `host.fit()` no longer resizes a window that has a height.

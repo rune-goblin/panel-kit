@@ -10,3 +10,6 @@ export function fireUsers(el, type) {
   el.dispatchEvent(ev);
 }
 export const isUsers = ev => ev.isTrusted || handMade.has(ev);
+
+/** Foundry sends its canvas a pointermove with no button down whenever something on the map changes, in the middle of a drag too. */
+export const isFoundrysMove = ev => ev.type === "pointermove" && !ev.isTrusted && ev.target.tagName === "CANVAS";

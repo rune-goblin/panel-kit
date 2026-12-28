@@ -2,6 +2,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { createKit } from "../components/index.js";
 import { liveLightSheet } from "../host/light-sheet.js";
 import { contribute, hosts } from "../host/registry.js";
+import { HOST_MINOR } from "../host/version.js";
 import { installPage, kitLightSheet, lightDocument, moment, offerCopy, plainLightSheet, section, type, wallDocument, wallSheet } from "./host-page.js";
 
 let page;
@@ -42,8 +43,23 @@ test("a newest copy that fails to start leaves the next one", async () => {
   const { offer } = await import("../host/registry.js"), built = [];
   offerCopy("old", { minor: 0 }, built);
   offer(() => { throw new Error("broken"); }, { minor: 5 });
-  expect(hosts().minor).toBe(0);
+  expect(hosts().minor).toBe(HOST_MINOR);
   expect(built).toEqual(["old"]);
+});
+
+test("Foundry's own numbers are dressed once, for two modules and through a redraw, and a module's number is left", async () => {
+  const doc = wallDocument({ animation: { duration: 750 } });
+  doc.schema = { getField: name => (name === "animation.duration" ? {} : undefined) };
+  const { app, field } = await opened([section("a", "one", { keys: ["top"] }), section("b", "two")], wallSheet(doc));
+  const row = () => field("animation.duration").closest(".form-group"), box = () => row().querySelector(".panel-wbox");
+  expect([row().querySelectorAll("input").length, box().value, field("flags.a.top").hasAttribute("data-panel-number")]).toEqual([3, "750", false]);
+  type(box(), "900");
+  await moment();
+  expect(doc._source.animation.duration).toBe(900);
+  box().focus();
+  const typing = box();
+  await app.render(["body"]);
+  expect([row().querySelectorAll("input").length, box().value, box() === typing, document.activeElement === box()]).toEqual([3, "900", false, true]);
 });
 
 test("sections declared by both copies, before and after the choice, open in one window with one session", async () => {

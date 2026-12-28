@@ -1,3 +1,4 @@
+import { isFoundrysMove } from "./events.js";
 import { once } from "./once.js";
 import { elementOf } from "./window.js";
 
@@ -53,7 +54,7 @@ function holdUntilRelease(win, state) {
   state.held?.abort();
   const held = state.held = new AbortController();
   const release = ev => {
-    if (ev.type === "pointermove" && ev.buttons) return;
+    if (isFoundrysMove(ev) || (ev.type === "pointermove" && ev.buttons)) return;
     state.userAt = performance.now();
     state.held = null;
     held.abort();

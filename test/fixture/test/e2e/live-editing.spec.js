@@ -12,9 +12,10 @@ const watch = page => page.evaluate(() => {
   globalThis.watching = ["updateWall", "updateAmbientLight"].map(hook => [hook, Hooks.on(hook, (doc, changes, options, userId) => writes.push({ own: !!options.panelSession, mine: userId === game.user.id }))]);
 });
 
+/** `shows` holds the value on screen: a weighted slider's own value is only its place along the track. */
 const KINDS = {
-  wall: { collection: "walls", slider: `input[type="range"][name="${flag("size")}"]`, path: flag("size"), row: "move" },
-  light: { collection: "lights", slider: `[name="config.alpha"] input[type="range"]`, path: "config.alpha", row: "rotation" }
+  wall: { collection: "walls", slider: `input[type="range"][name="${flag("size")}"]`, shows: `input[type="range"][name="${flag("size")}"]`, path: flag("size"), row: "move" },
+  light: { collection: "lights", slider: `:has(> [name="config.alpha"]) input[type="range"]`, shows: `:has(> [name="config.alpha"]) input[type="text"]`, path: "config.alpha", row: "rotation" }
 };
 
 /** The document as the server's database has it, past every local preview. */
@@ -176,7 +177,7 @@ for (const kind of ["wall", "light"]) {
   });
 
   test(`${kind}: a value half typed in a weighted slider's box is saved when the box is left, after a redraw by Foundry`, async ({ gmPage }) => {
-    const sheet = await open(gmPage, kind), box = sheet.locator(".pkf-wbox"), gain = async () => at(await onServer(gmPage, kind), flag("gain"));
+    const sheet = await open(gmPage, kind), box = sheet.locator(`:has(> [name="${flag("gain")}"]) .pkf-wbox`), gain = async () => at(await onServer(gmPage, kind), flag("gain"));
     await box.click();
     await gmPage.keyboard.type("1.25");
     await gmPage.keyboard.press("ArrowLeft");
@@ -193,11 +194,11 @@ for (const kind of ["wall", "light"]) {
   test(`${kind}: a redraw by Foundry under a slider's drag saves the value it shows, once`, async ({ gmPage }) => {
     const sheet = await open(gmPage, kind);
     await drag(gmPage, sheet, kind, { release: false });
-    const shown = Number(await sheet.locator(KINDS[kind].slider).inputValue());
+    const shown = Number(await sheet.locator(KINDS[kind].shows).inputValue());
     await redraw(gmPage, kind);
     await gmPage.mouse.up();
     await expect.poll(async () => at(await onServer(gmPage, kind), KINDS[kind].path)).toBe(shown);
-    await expect(sheet.locator(KINDS[kind].slider)).toHaveValue(String(shown));
+    await expect(sheet.locator(KINDS[kind].shows)).toHaveValue(String(shown));
     expect((await writes(gmPage)).length).toBe(1);
   });
 }
